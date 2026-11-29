@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { IcBookOpen, IcCircleCheck, IcDownload, IcGraduationCap, IcListChecks, IcSearch, IcStickyNote, IcX } from "../components/icons";
-import { Badge, Button, ButtonLink, Container, ErrorState, Loading, SectionTitle, cx, inputClass } from "../components/ui";
+import { Badge, Button, ButtonLink, Container, ErrorState, Loading, SectionTitle, cx, inputClass, useTitle } from "../components/ui";
 import { PAPER_TYPES, formatBytes, whatsappLink } from "../lib/site";
 
 const PAGE = 24;
@@ -24,6 +24,16 @@ function usePapers() {
   return { ...state, reload: load };
 }
 
+/** `value`, once it has stopped changing for `ms` (so a live region isn't re-read on every keystroke). */
+function useSettled(value, ms = 700) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return settled;
+}
+
 function PaperRow({ paper }) {
   const Icon = typeIcon[paper.type] ?? IcBookOpen;
   const details = [paper.format, paper.pages && `${paper.pages} page${paper.pages === 1 ? "" : "s"}`, formatBytes(paper.bytes)].filter(Boolean).join(" · ");
@@ -36,14 +46,14 @@ function PaperRow({ paper }) {
           <Badge className="tw:bg-ink/5 tw:text-ink/75">{paper.subject}</Badge>
           <Badge className="tw:bg-ink/5 tw:text-ink/75">{paper.level}</Badge>
         </div>
-        <h3 className="tw:mt-2 tw:font-sans tw:text-base tw:font-semibold tw:leading-snug">{paper.title}</h3>
-        <p className="tw:mt-1 tw:text-xs tw:text-ink/65">{details}{paper.credit && <> · By {paper.credit}</>}</p>
+        <h2 className="tw:mt-2 tw:font-sans tw:text-base tw:font-semibold tw:leading-snug">{paper.title}</h2>
+        <p className="tw:mt-1 tw:text-xs tw:text-ink/70">{details}{paper.credit && <> · By {paper.credit}</>}</p>
       </div>
       <div className="tw:flex tw:shrink-0 tw:gap-2 tw:max-sm:w-full">
         {paper.format === "PDF" && (
           <a href={paper.file} target="_blank" rel="noreferrer" aria-label={`View ${paper.title} (${paper.subject}, opens in a new tab)`} className={cx(linkButton, "tw:border-2 tw:border-ink/15 tw:hover:border-rust tw:hover:text-rust")}>View</a>
         )}
-        <a href={paper.file} download aria-label={`Download ${paper.title} (${paper.subject}, ${paper.format}, ${formatBytes(paper.bytes)})`} className={cx(linkButton, "tw:bg-rust tw:text-white tw:hover:bg-rust-dark")}><IcDownload /> Download</a>
+        <a href={paper.file} download aria-label={`Download ${paper.title} (${paper.subject}, ${paper.format}, ${formatBytes(paper.bytes)})`} className={cx(linkButton, "tw:bg-rust-fill tw:text-white tw:hover:bg-rust-fill-hover")}><IcDownload /> Download</a>
       </div>
     </li>
   );
@@ -51,6 +61,7 @@ function PaperRow({ paper }) {
 const linkButton = "tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-full tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:transition tw:max-sm:flex-1";
 
 export default function Papers() {
+  useTitle("Past papers");
   const [params, setParams] = useSearchParams();
   const { data, error, reload } = usePapers();
   const type = params.get("type") ?? "all";
@@ -88,14 +99,17 @@ export default function Papers() {
   }, [data, subject, level, q]);
   const shown = type === "all" ? matching : matching.filter((p) => p.type === type);
   const filtered = type !== "all" || subject !== "all" || level !== "all" || q !== "";
+  const summary = !data ? "" : shown.length ? `Showing ${Math.min(limit, shown.length)} of ${shown.length} file${shown.length === 1 ? "" : "s"}` : "No papers match your search.";
+  const announced = useSettled(summary);
 
   return (
     <Container className="tw:py-14">
-      <SectionTitle eyebrow="Free downloads" title="Past papers & revision" subtitle="Exam papers, topical questions, marking schemes and revision notes for 8-4-4 Mathematics and Physics. Free to download, no sign-up needed." />
+      <SectionTitle as="h1" eyebrow="Free downloads" title="Past papers & revision" subtitle="Exam papers, topical questions, marking schemes and revision notes for 8-4-4 Mathematics and Physics. Free to download, no sign-up needed." />
 
+      <search aria-label="Find past papers">
       <div className="tw:mb-4 tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-[1fr_200px_200px]">
         <div className="tw:relative tw:sm:col-span-2 tw:lg:col-span-1">
-          <IcSearch className="tw:absolute tw:left-4 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink/45" />
+          <IcSearch className="tw:absolute tw:left-4 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink/60" />
           <input type="search" value={q} onChange={(e) => update("q", e.target.value)} placeholder="Search a topic, e.g. vectors" aria-label="Search past papers" className={cx(inputClass, "tw:rounded-full tw:pl-11")} />
         </div>
         <select value={subject} onChange={(e) => update("subject", e.target.value)} aria-label="Subject" className={cx(inputClass, "tw:rounded-full")}>
@@ -111,15 +125,18 @@ export default function Papers() {
         {[["all", "All"], ...Object.entries(PAPER_TYPES).filter(([k]) => data?.some((p) => p.type === k))].map(([k, l]) => (
           <button key={k} type="button" aria-pressed={type === k} onClick={() => update("type", k)}
             className={cx("tw:rounded-full tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:transition", type === k ? "tw:bg-ink tw:text-cream" : "tw:bg-surface tw:text-ink/75 tw:ring-1 tw:ring-ink/10 tw:hover:ring-rust")}>
-            {l}{data && <span className="tw:ml-1.5 tw:opacity-60">{k === "all" ? matching.length : matching.filter((p) => p.type === k).length}</span>}
+            {l}{data && <span className="tw:ml-1.5 tw:font-normal">{k === "all" ? matching.length : matching.filter((p) => p.type === k).length}</span>}
           </button>
         ))}
       </div>
+      </search>
+      {/* Read out once the filters settle, not on every keystroke. */}
+      <p className="tw:sr-only" role="status">{announced}</p>
 
       {error ? <ErrorState onRetry={reload} /> : !data ? <Loading /> : shown.length ? (
         <>
-          <p className="tw:mb-4 tw:text-sm tw:text-ink/65" role="status">
-            Showing {Math.min(limit, shown.length)} of {shown.length} file{shown.length === 1 ? "" : "s"}
+          <p className="tw:mb-4 tw:text-sm tw:text-ink/70">
+            {summary}
             {filtered && <button type="button" onClick={clear} className="tw:ml-3 tw:inline-flex tw:items-center tw:gap-1 tw:font-semibold tw:text-rust"><IcX /> Clear filters</button>}
           </p>
           <ul className="tw:space-y-3">{shown.slice(0, limit).map((p) => <PaperRow key={p.id} paper={p} />)}</ul>
@@ -141,7 +158,7 @@ export default function Papers() {
         </div>
         <ButtonLink to="/programs?category=education" className="tw:shrink-0">See tuition programs</ButtonLink>
       </div>
-      <p className="tw:mt-6 tw:text-xs tw:leading-relaxed tw:text-ink/65">
+      <p className="tw:mt-6 tw:text-xs tw:leading-relaxed tw:text-ink/70">
         These materials belong to the teachers, schools and publishers who wrote them and are shared for private study. If you own one and would like it credited or removed,{" "}
         <a href={whatsappLink("Hello AHC, I'm writing about a document on your past papers page.")} target="_blank" rel="noreferrer" className="tw:underline tw:underline-offset-4">tell us on WhatsApp</a>.
       </p>

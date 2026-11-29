@@ -1,12 +1,13 @@
 import { useSearchParams } from "react-router-dom";
 import { IcClock, IcPhoneCall, IcShieldCheck } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
-import { ButtonLink, Container, ErrorState, Loading, SectionTitle } from "../components/ui";
+import { ButtonLink, Container, ErrorState, Loading, SectionTitle, useTitle } from "../components/ui";
 import { EnrollmentForm } from "../components/forms";
 import { useResource } from "../lib/api";
 import { SITE, whatsappLink } from "../lib/site";
 
 export default function Enroll() {
+  useTitle("Enrol");
   const [params] = useSearchParams();
   const programs = useResource("/programs");
   const events = useResource("/events");
@@ -19,12 +20,12 @@ export default function Enroll() {
   return (
     <Container className="tw:grid tw:gap-10 tw:py-14 tw:lg:grid-cols-[1fr_1.4fr]">
       <div>
-        <SectionTitle eyebrow="Enrollment request" title="Join a program or event" subtitle="Tell us who's joining and what interests you. No payment now — we'll confirm the details with you first." />
+        <SectionTitle as="h1" eyebrow="Enrollment request" title="Join a program or event" subtitle="Tell us who's joining and what interests you. No payment now — we'll confirm the details with you first." />
         <ul className="tw:space-y-4">
           {[[IcClock, "Takes under 2 minutes", "Just your name, phone and a few choices."], [IcPhoneCall, "Reply within 24 hours", "We call or WhatsApp you to confirm schedule and fees."], [IcShieldCheck, "Your details stay private", "Used only to contact you about this request."]].map(([I, t, d]) => (
             <li key={t} data-reveal="left" className="lift tw:flex tw:gap-4 tw:rounded-2xl tw:bg-surface tw:p-4 tw:ring-1 tw:ring-ink/10">
               <span className="tw:flex tw:h-10 tw:w-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-xl tw:bg-sage-300"><I /></span>
-              <span><span className="tw:block tw:font-semibold">{t}</span><span className="tw:text-sm tw:text-ink/65">{d}</span></span>
+              <span><span className="tw:block tw:font-semibold">{t}</span><span className="tw:text-sm tw:text-ink/70">{d}</span></span>
             </li>
           ))}
         </ul>
@@ -35,7 +36,7 @@ export default function Enroll() {
       </div>
       <div className="tw:rounded-3xl tw:bg-surface tw:p-6 tw:shadow-xl tw:shadow-sage-500/10 tw:ring-1 tw:ring-ink/10 tw:sm:p-10">
         {programs.loading || events.loading ? <Loading /> : programs.error ? <ErrorState onRetry={programs.reload} /> : (
-          <EnrollmentForm key={initial} programs={programs.data} events={events.data ?? []} initial={initial} />
+          <EnrollmentForm key={initial} programs={programs.data} events={events.data ?? []} initial={initial} doneHeadingAs="h2" />
         )}
       </div>
     </Container>

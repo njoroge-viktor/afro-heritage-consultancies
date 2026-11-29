@@ -11,10 +11,20 @@ import manifest from "../../public/images/site/images-manifest.json";
 const BASE = "/images/site/";
 const key = (file) => file.split("/").pop().replace(/\.\w+$/, "");
 
+/**
+ * Widths of the resized WebP copies made by scripts/build-image-sizes.mjs
+ * ("npm run images"; keep the two lists in step). The original is the largest size.
+ */
+export const SIZES = [480, 800, 1200];
+
+/** srcset of a photo's WebP copies plus the original, e.g. "…-480w.webp 480w, …, ….webp 1600w". */
+const srcset = (webp, width) =>
+  [...SIZES.filter((w) => w < width).map((w) => `${webp.replace(/\.webp$/, `-${w}w.webp`)} ${w}w`), `${webp} ${width}w`].join(", ");
+
 export const MEDIA = Object.fromEntries(
   manifest
     .filter((m) => m.fallback)
-    .map((m) => [key(m.file), { alt: m.alt, width: m.width, height: m.height, webp: BASE + m.file, jpg: BASE + m.fallback }]),
+    .map((m) => [key(m.file), { alt: m.alt, width: m.width, height: m.height, webp: BASE + m.file, srcset: srcset(BASE + m.file, m.width), jpg: BASE + m.fallback }]),
 );
 
 const video = manifest.find((m) => m.file.endsWith(".mp4"));

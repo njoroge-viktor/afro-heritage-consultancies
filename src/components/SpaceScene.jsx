@@ -7,8 +7,8 @@
  *  - <SpaceBackdrop>: full-bleed stars and nebula (darkest on the left, behind the hero text).
  *  - <LogoSystem>:    logo, halo and the Africa field, drawn in a square box the slide
  *                     positions (right half on wide screens, centred on phones).
- * Motion (twinkle, halo pulse) uses CSS animations, which index.css switches
- * off for visitors who prefer reduced motion.
+ * Motion (twinkle, halo pulse) uses CSS animations (index.css): they run only for
+ * visitors who haven't asked for reduced motion, and pause with the hero's pause button.
  */
 
 /* ---------- deterministic randomness (same picture on every render) ---------- */

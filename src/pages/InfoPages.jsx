@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { IcClock, IcHeart, IcHandshake, IcLightbulb, IcMapPin, IcPhone, IcSprout } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
-import { ButtonLink, Container, Eyebrow, SectionTitle, cx } from "../components/ui";
+import { ButtonLink, Container, Eyebrow, SectionTitle, cx, useTitle } from "../components/ui";
 import { PendingBadge, Photo, canShow } from "../components/media";
 import { KEEP_WATERMARK } from "../lib/media";
 import { ContactForm } from "../components/forms";
@@ -27,7 +27,7 @@ function GlobalCommunity() {
           {MOSAIC.map((t) => (
             <figure key={t.name} data-reveal="zoom" className={cx("tw:relative tw:overflow-hidden tw:rounded-2xl tw:bg-sage-200", t.big && "tw:sm:col-span-2 tw:sm:row-span-2", t.portrait && "tw:sm:row-span-2")}>
               <PendingBadge name={t.name} />
-              <Photo name={t.name} position={t.position ?? KEEP_WATERMARK.narrower} className="tw:h-full" imgClassName={cx("tw:h-full tw:w-full tw:object-cover", t.portrait ? "tw:aspect-[3/4]" : "tw:aspect-[3/2]")} />
+              <Photo name={t.name} sizes={t.big ? "(min-width: 640px) 48rem, 100vw" : "(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw"} position={t.position ?? KEEP_WATERMARK.narrower} className="tw:h-full" imgClassName={cx("tw:h-full tw:w-full tw:object-cover", t.portrait ? "tw:aspect-[3/4]" : "tw:aspect-[3/2]")} />
             </figure>
           ))}
           <div data-reveal="zoom" className={cx("tw:flex tw:flex-col tw:justify-center tw:rounded-2xl tw:bg-night tw:p-7 tw:text-paper", MOSAIC.some((t) => t.portrait) && "tw:sm:row-span-2 tw:lg:col-span-2 tw:lg:row-span-1")}>
@@ -42,12 +42,13 @@ function GlobalCommunity() {
 }
 
 export function About() {
+  useTitle("About");
   return (
     <>
       <section className="tw:bg-sage-300 tw:py-16">
         <Container className="tw:grid tw:items-center tw:gap-10 tw:lg:grid-cols-[1.3fr_1fr]">
           <div className="enter-left">
-            <Eyebrow className="tw:text-rust-dark">About AHC</Eyebrow>
+            <Eyebrow color="tw:text-rust-dark">About AHC</Eyebrow>
             <h1 className="tw:mt-3 tw:text-4xl tw:font-semibold tw:leading-tight tw:sm:text-5xl">A community education home in Ngong</h1>
             <p className="tw:mt-5 tw:text-lg tw:leading-relaxed tw:text-ink/80">
               Afro Heritage Consultancies is a Kenyan community education organization serving learners and families in Ngong and Marsabit. We combine quality tuition, practical digital skills training and community-building programs to help people learn, earn and connect.
@@ -55,7 +56,7 @@ export function About() {
           </div>
           {/* Meet the Director: bio card. TODO(client): replace "the Director" with the Director's name. */}
           <a href="#director" className="enter-right lift tw:mx-auto tw:flex tw:w-full tw:max-w-sm tw:flex-col tw:items-center tw:rounded-3xl tw:bg-cream/85 tw:p-7 tw:text-center tw:shadow-sm">
-            <Photo name="director-01-official-headshot" priority position="center 25%" imgClassName="tw:h-60 tw:w-60 tw:rounded-full tw:object-cover tw:ring-4 tw:ring-surface tw:sm:h-72 tw:sm:w-72" />
+            <Photo name="director-01-official-headshot" priority sizes="18rem" position="center 25%" imgClassName="tw:h-60 tw:w-60 tw:rounded-full tw:object-cover tw:ring-4 tw:ring-surface tw:sm:h-72 tw:sm:w-72" />
             <p className="tw:mt-5 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-[0.2em] tw:text-rust">Meet the Director</p>
             <p className="tw:mt-1 tw:font-display tw:text-2xl tw:font-semibold">Director, Afro Heritage Consultancies</p>
           </a>
@@ -65,7 +66,7 @@ export function About() {
       {/* Director story */}
       <section id="director" className="tw:scroll-mt-28 tw:py-16">
         <Container className="tw:grid tw:items-center tw:gap-10 tw:md:grid-cols-[2fr_3fr] tw:lg:gap-16">
-          <div data-reveal="left"><Photo name="director-02-smiling-suit-walking" imgClassName="tw:h-auto tw:w-full tw:rounded-2xl tw:shadow-xl" /></div>
+          <div data-reveal="left"><Photo name="director-02-smiling-suit-walking" sizes="(min-width: 768px) 28rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-2xl tw:shadow-xl" /></div>
           <div data-reveal="right">
             <Eyebrow>Our Director</Eyebrow>
             <h2 className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">Touching minds, educating hearts</h2>
@@ -103,8 +104,8 @@ export function About() {
       <Container className="tw:py-16">
         <SectionTitle eyebrow="Our team" title="The people behind AHC" />
         <div className="tw:mb-16 tw:grid tw:gap-5 tw:md:grid-cols-2">
-          <Photo name="community-02-team-laughing" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />
-          <Photo name="director-03-arms-crossed-portrait" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />
+          <Photo name="community-02-team-laughing" sizes="(min-width: 768px) 36rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />
+          <Photo name="director-03-arms-crossed-portrait" sizes="(min-width: 768px) 36rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />
         </div>
         {canShow("milestone-01-graduation-tangaza") && (
           <>
@@ -112,7 +113,7 @@ export function About() {
             <SectionTitle eyebrow="Milestones" title="Moments we're proud of" />
             <figure className="tw:relative tw:mb-16 tw:overflow-hidden tw:rounded-3xl tw:md:w-2/3">
               <PendingBadge name="milestone-01-graduation-tangaza" />
-              <Photo name="milestone-01-graduation-tangaza" imgClassName="tw:h-auto tw:w-full" />
+              <Photo name="milestone-01-graduation-tangaza" sizes="(min-width: 768px) 48rem, 100vw" imgClassName="tw:h-auto tw:w-full" />
             </figure>
           </>
         )}
@@ -140,19 +141,20 @@ export function About() {
 }
 
 export function Contact() {
+  useTitle("Contact");
   return (
     <Container className="tw:py-14">
-      <SectionTitle eyebrow="Contact" title="Talk to the AHC team" subtitle="Questions about tuition, courses, hikes or the coworking space? Send a message, call or WhatsApp us." />
+      <SectionTitle as="h1" eyebrow="Contact" title="Talk to the AHC team" subtitle="Questions about tuition, courses, hikes or the coworking space? Send a message, call or WhatsApp us." />
       <div className="tw:grid tw:gap-10 tw:lg:grid-cols-[1fr_1.3fr]">
         <div className="tw:space-y-4">
-          <a href={whatsappLink()} target="_blank" rel="noreferrer" data-reveal="left" className="lift tw:flex tw:items-center tw:gap-4 tw:rounded-3xl tw:bg-whatsapp tw:p-6 tw:text-white tw:transition tw:hover:brightness-95">
+          <a href={whatsappLink()} target="_blank" rel="noreferrer" data-reveal="left" className="lift tw:flex tw:items-center tw:gap-4 tw:rounded-3xl tw:bg-whatsapp tw:p-6 tw:text-night tw:transition tw:hover:brightness-95">
             <IcWhatsapp className="tw:h-10 tw:w-10" />
-            <span><span className="tw:block tw:text-lg tw:font-semibold">Chat on WhatsApp</span><span className="tw:text-sm tw:text-white/90">Fastest way to reach us</span></span>
+            <span><span className="tw:block tw:text-lg tw:font-semibold">Chat on WhatsApp</span><span className="tw:text-sm tw:text-night/80">Fastest way to reach us</span></span>
           </a>
           {[[IcPhone, "Call", <a key="p" href={SITE.phoneHref} className="tw:font-semibold tw:hover:text-rust">{SITE.phone}</a>], [IcMapPin, "Visit", SITE.address], [IcClock, "Hours", SITE.hours]].map(([I, l, v]) => (
             <div key={l} data-reveal="left" className="lift tw:group tw:flex tw:gap-4 tw:rounded-3xl tw:bg-surface tw:p-5 tw:ring-1 tw:ring-ink/10">
               <span className="tw:flex tw:h-10 tw:w-10 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-xl tw:bg-sage-300"><I /></span>
-              <span><span className="tw:block tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/55">{l}</span>{v}</span>
+              <span><span className="tw:block tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/70">{l}</span>{v}</span>
             </div>
           ))}
           <iframe
@@ -172,6 +174,7 @@ export function Contact() {
 }
 
 export function NotFound() {
+  useTitle("Page not found");
   return (
     <Container className="tw:flex tw:flex-col tw:items-center tw:py-24 tw:text-center">
       <img src="/images/eagle.png" alt="" width="600" height="390" className="tw:w-56 tw:opacity-80" />

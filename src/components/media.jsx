@@ -2,24 +2,31 @@ import { useEffect, useRef, useState } from "react";
 import { MEDIA, SHOW_UNCONFIRMED, TESTIMONIAL_VIDEO, UNCONFIRMED } from "../lib/media";
 import { cx } from "./ui";
 
+/** Default `sizes`: as wide as the page container (72rem) at most. */
+const CONTAINER_SIZES = "(min-width: 72rem) 72rem, 100vw";
+
 /**
- * One of the client's photos: WebP with a JPEG fallback, intrinsic width/height
- * from the manifest (no layout shift) and the manifest's alt text.
+ * One of the client's photos: WebP in several widths with a JPEG fallback, intrinsic
+ * width/height from the manifest (no layout shift) and the manifest's alt text.
  * `className` styles the <picture> wrapper, `imgClassName` the <img>.
+ * `sizes` tells the browser how wide the photo is shown, so it picks the smallest file
+ * that is still sharp: pass it whenever the photo is narrower than the page container.
+ * `priority` marks the page's main (LCP) photo; `fetchPriority="low"` suits photos that
+ * are on screen but hidden, such as later slideshow slides.
  */
-export function Photo({ name, className, imgClassName, position, priority = false, alt }) {
+export function Photo({ name, className, imgClassName, position, priority = false, fetchPriority, sizes = CONTAINER_SIZES, alt }) {
   const m = MEDIA[name];
   if (!m) throw new Error(`Unknown photo "${name}"`);
   return (
     <picture className={cx("tw:block", className)}>
-      <source type="image/webp" srcSet={m.webp} />
+      <source type="image/webp" srcSet={m.srcset} sizes={sizes} />
       <img
         src={m.jpg}
         width={m.width}
         height={m.height}
         alt={alt ?? m.alt}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
+        fetchPriority={priority ? "high" : fetchPriority}
         decoding="async"
         className={cx("tw:block", imgClassName)}
         style={position ? { objectPosition: position } : undefined}

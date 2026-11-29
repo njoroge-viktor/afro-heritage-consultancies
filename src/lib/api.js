@@ -11,7 +11,8 @@ import { useCallback, useEffect, useState } from "react";
  *    a new db.json (Admin → "Export db.json") and redeploy it;
  *  - if db.json changes (a new deploy), local program/event edits are dropped so
  *    the published file wins;
- *  - enrollments / messages are kept locally (they also go to AHC via WhatsApp).
+ *  - enrollments / messages are logged by staff in the admin and kept locally.
+ *    Visitors' forms don't write here: their requests go to AHC on WhatsApp.
  */
 
 const DB_URL = "/db.json";
@@ -92,7 +93,7 @@ function query(rows, params) {
   const sort = params.get("_sort");
   if (sort) {
     const dir = params.get("_order") === "desc" ? -1 : 1;
-    out = [...out].sort((a, b) => (a[sort] > b[sort] ? dir : a[sort] < b[sort] ? -dir : 0));
+    out = out.toSorted((a, b) => (a[sort] > b[sort] ? dir : a[sort] < b[sort] ? -dir : 0));
   }
   const limit = Number(params.get("_limit"));
   return limit > 0 ? out.slice(0, limit) : out;

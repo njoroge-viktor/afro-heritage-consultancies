@@ -4,16 +4,20 @@
 
 - **Frontend:** React (JSX) + Vite + React Router
 - **Styling:** Tailwind CSS v4 (prefixed `tw:`) + Bootstrap 5.3 components
-- **Icons:** Bootstrap Icons + Font Awesome (icon fonts)
+- **Icons:** inline SVG, generated from Bootstrap Icons + Font Awesome
 - **Data:** `public/db.json`, read in the browser. No server, no API.
 
 ## Styling: Tailwind + Bootstrap together
 
 - **Tailwind classes all start with `tw:`** (`tw:flex`, `tw:hover:bg-rust`, `tw:md:grid-cols-3`), so they never collide with Bootstrap class names. Write new Tailwind classes the same way.
 - **Bootstrap** is loaded from SCSS (`src/styles/bootstrap.scss`) with only the parts the site uses: root variables, accordion, carousel, offcanvas, tooltip, close button, helpers and utilities. Bootstrap's Reboot is left out on purpose. It is placed in a CSS cascade layer, `@layer theme, base, bootstrap, components, utilities`, so Tailwind utilities override Bootstrap and Bootstrap components keep their own padding. Bootstrap JS (`bootstrap` + Popper) powers the mobile offcanvas menu, the "Life at AHC" carousel, the FAQ accordion and tooltips.
-- **Icons:** `src/components/icons.jsx` maps names like `IcClock` to `<i class="bi bi-clock">` or `<i class="fa-brands fa-whatsapp">`. Add new icons there.
-- **Dark / light mode:** the toggle in the navbar sets `data-theme` and `data-bs-theme` on `<html>` and remembers the choice in `localStorage` (`ahc-theme`). The default follows the device setting. Colours are CSS variables in `src/index.css` (`--ahc-*`), so most components switch automatically. Use `tw:dark:` for one-off dark styles. `night`, `paper` and `leaf` are fixed colours for areas that stay dark in both themes (footer, coworking panel).
-- **Motion:** add `data-reveal` (or `data-reveal="left" | "right" | "zoom"`) to any element to slide it in on scroll. Hover helpers in `index.css`: `lift`, `nudge` (sliding arrow), `icon-pop`, `zoom`, `link-slide`, `slide-right`, `shine`. Motion switches off when the visitor has reduced motion turned on.
+- **Icons:** `src/components/icons.jsx` holds inline SVG icons (`IcClock`, `IcWhatsapp`, …), so no icon fonts are downloaded. It is generated: to add or change an icon, edit the list in `scripts/build-icons.mjs` and run `npm run icons`. Icons are 1em tall, take the text colour and are hidden from screen readers, so give their button or link its own name.
+- **Dark / light mode:** the site follows the device setting. The navbar toggle switches to the opposite scheme; the choice is saved in `localStorage` (`color-scheme`) only while it differs from the device, so switching back follows the device again. The inline script in `index.html` applies it before the first paint (`data-theme`, `data-bs-theme` on `<html>` and `<meta name="color-scheme">`). Colours are CSS variables in `src/index.css` (`--ahc-*`), so most components switch automatically. Use `tw:dark:` for one-off dark styles. `night`, `paper` and `leaf` are fixed colours for areas that stay dark in both themes (footer, coworking panel). Use `rust` for rust text and borders, and `rust-fill` for solid rust backgrounds behind white text (it stays dark enough in both themes).
+- **Motion:** add `data-reveal` (or `data-reveal="left" | "right" | "zoom"`) to any element to slide it in on scroll. Hover helpers in `index.css`: `lift`, `nudge` (sliding arrow), `icon-pop`, `zoom`, `link-slide`, `slide-right`, `shine`. Movement only runs when the visitor hasn't turned on reduced motion: wrap new movement in `@media (prefers-reduced-motion: no-preference)` in CSS, or use `tw:motion-safe:` in classes. Anything that moves by itself for more than 5 seconds needs a pause button (see the hero, the "Life at AHC" carousel and the program ticker).
+- **Fonts:** Fraunces (headings) and Poppins (text) are served from the site itself through the `@fontsource` packages imported in `src/main.jsx`, not from Google Fonts. The build preloads the two the first screen needs (`vite.config.js`).
+- **Photos:** each photo in `public/images/site/` also has resized WebP copies (`-480w`, `-800w`, `-1200w`) so phones download small files; `<Photo>` lists them in `srcset`. After adding or replacing a photo, run `npm run images`. Give `<Photo>` a `sizes` value whenever it is shown narrower than the page. The originals are never changed.
+- **Link previews:** `og:image` in `index.html` becomes a full address at build time from Netlify's `URL` variable.
+- **Security headers:** set in `netlify.toml`. The Content-Security-Policy is written to `dist/_headers` by `vite.config.js` on every build, with hashes of the inline scripts in `index.html`, so those scripts can be edited without breaking it.
 
 ## Run it
 

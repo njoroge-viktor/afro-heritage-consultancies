@@ -15,7 +15,7 @@ export const whatsappLink = (text = "Hello Afro Heritage Consultancies, I'd like
 
 export const CATEGORIES = {
   education: { label: "Education", blurb: "English and CBE / 8-4-4 tuition, plus spoken English coaching for adults and international learners.", color: "tw:bg-sage-300 tw:text-ink" },
-  digital: { label: "Digital Skills", blurb: "Digital marketing, photography, video and editing — real, marketable skills for youth and small businesses.", color: "tw:bg-rust tw:text-white" },
+  digital: { label: "Digital Skills", blurb: "Digital marketing, photography, video and editing — real, marketable skills for youth and small businesses.", color: "tw:bg-rust-fill tw:text-white" },
   community: { label: "Community & Adventure", blurb: "Hikes, photo walks, interest groups and a coworking space that bring people together and tell local stories.", color: "tw:bg-night tw:text-paper" },
 };
 
@@ -32,6 +32,22 @@ export const PAPER_TYPES = {
   answers: "Answers & marking schemes",
   notes: "Revision notes",
 };
+
+/**
+ * A link or image address that is safe to put in href/src: a site path ("/images/…")
+ * or an https:// URL. Anything else (javascript:, data:, typos) gives null.
+ * For addresses that come from editable data such as db.json.
+ */
+export function safeUrl(url) {
+  if (typeof url !== "string" || !url.trim()) return null;
+  const u = url.trim();
+  if (u.startsWith("/") && !u.startsWith("//")) return u;
+  try {
+    return new URL(u).protocol === "https:" ? u : null;
+  } catch {
+    return null;
+  }
+}
 
 export function formatBytes(n) {
   return n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`;

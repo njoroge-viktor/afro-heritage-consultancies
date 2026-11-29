@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { IcArrowLeft, IcCalendarDays, IcCheck, IcClock, IcMapPin, IcUsers, IcWallet, IcGraduationCap } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
-import { Badge, ButtonLink, Container, ErrorState, Loading, cx } from "../components/ui";
+import { Badge, ButtonLink, Container, ErrorState, Loading, cx, useTitle } from "../components/ui";
 import { EventCard, SeatsBadge, categoryIcon } from "../components/cards";
 import { EnrollmentForm } from "../components/forms";
 import { seatsLeft, useResource } from "../lib/api";
@@ -15,10 +15,11 @@ export default function ProgramDetail() {
   const programs = useResource("/programs");
   const events = useResource("/events?_sort=date&_order=asc");
   const enrollments = useResource("/enrollments?status=enrolled");
+  const p = programs.data?.find((x) => x.slug === slug && x.active);
+  useTitle(p ? p.title : programs.loading ? "Programs" : programs.error ? "Programs" : "Page not found");
 
   if (programs.loading) return <Loading />;
   if (programs.error) return <Container className="tw:py-14"><ErrorState onRetry={programs.reload} /></Container>;
-  const p = programs.data.find((x) => x.slug === slug && x.active);
   if (!p) return <NotFound />;
 
   const cat = CATEGORIES[p.category];
@@ -37,7 +38,7 @@ export default function ProgramDetail() {
 
   return (
     <>
-      <section className={cx("tw:py-12 tw:sm:py-16", p.category === "education" ? "tw:bg-sage-300" : p.category === "digital" ? "tw:bg-rust tw:text-white" : "tw:bg-night tw:text-paper")}>
+      <section className={cx("tw:py-12 tw:sm:py-16", p.category === "education" ? "tw:bg-sage-300" : p.category === "digital" ? "tw:bg-rust-fill tw:text-white" : "tw:bg-night tw:text-paper")}>
         <Container className={cx(photo && "tw:grid tw:items-center tw:gap-10 tw:lg:grid-cols-[1.2fr_1fr]")}>
           <div>
           <Link to={`/programs?category=${p.category}`} className="tw:inline-flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:opacity-80 tw:hover:opacity-100"><IcArrowLeft /> {cat.label} programs</Link>
@@ -53,7 +54,7 @@ export default function ProgramDetail() {
             </div>
           </div>
           </div>
-          {photo && <Photo name={photo} priority className="enter-right" imgClassName="tw:h-auto tw:w-full tw:rounded-2xl tw:shadow-xl" />}
+          {photo && <Photo name={photo} priority sizes="(min-width: 1024px) 31rem, 100vw" className="enter-right" imgClassName="tw:h-auto tw:w-full tw:rounded-2xl tw:shadow-xl" />}
         </Container>
       </section>
 
@@ -62,7 +63,7 @@ export default function ProgramDetail() {
           <dl className="tw:grid tw:gap-4 tw:sm:grid-cols-2">
             {facts.map(([I, l, v]) => (
               <div key={l} data-reveal className="lift tw:rounded-2xl tw:bg-surface tw:p-5 tw:ring-1 tw:ring-ink/10">
-                <dt className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/55"><I className="tw:h-4 tw:w-4 tw:text-rust" />{l}</dt>
+                <dt className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/70"><I className="tw:h-4 tw:w-4 tw:text-rust" />{l}</dt>
                 <dd className="tw:mt-2 tw:font-medium">{v}</dd>
               </div>
             ))}
@@ -99,7 +100,7 @@ export default function ProgramDetail() {
 
         <aside id="enrol" data-reveal="right" className="tw:h-fit tw:rounded-3xl tw:bg-surface tw:p-6 tw:shadow-xl tw:shadow-sage-500/10 tw:ring-1 tw:ring-ink/10 tw:sm:p-8 tw:lg:sticky tw:lg:top-28">
           <h2 className="tw:text-2xl tw:font-semibold">{seats === 0 ? "Join the waitlist" : "Request a place"}</h2>
-          <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/65">Takes under two minutes. We'll confirm within 24 hours.</p>
+          <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/70">Takes under two minutes. We'll confirm within 24 hours.</p>
           <EnrollmentForm compact programs={programs.data} events={events.data ?? []} initial={`p:${p.id}`} />
           <div className="tw:mt-6 tw:border-t tw:border-ink/10 tw:pt-5">
             <ButtonLink to={whatsappLink(`Hello AHC, I have a question about ${p.title}.`)} variant="whatsapp" className="tw:w-full"><IcWhatsapp /> Ask on WhatsApp</ButtonLink>

@@ -5,7 +5,7 @@ import {
   IcArrowRight, IcBookOpen, IcCalendarDays, IcChevronLeft, IcChevronRight, IcClock, IcCoffee, IcDownload, IcListChecks, IcMountain, IcPause, IcPhoneCall, IcPlay, IcSend,
   IcUsers, IcVideo, IcWhatsapp, IcWifi,
 } from "../components/icons";
-import { ButtonLink, Container, Eyebrow, SectionTitle, cx } from "../components/ui";
+import { ButtonLink, Container, Eyebrow, SectionTitle, cx, useTitle } from "../components/ui";
 import { EventCard, ProgramCard } from "../components/cards";
 import { Photo, TestimonialVideo } from "../components/media";
 import { LogoSystem, SpaceBackdrop } from "../components/SpaceScene";
@@ -84,12 +84,12 @@ function Hero() {
       aria-roledescription="carousel" aria-label="Afro Heritage Consultancies in pictures"
       onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)}
       onFocus={() => (hold.current = true)} onBlur={() => (hold.current = false)}
-      className="tw:relative tw:isolate tw:h-[78svh] tw:max-h-[860px] tw:min-h-[520px] tw:overflow-hidden tw:bg-night tw:text-white"
+      className={cx("tw:relative tw:isolate tw:h-[78svh] tw:max-h-[860px] tw:min-h-[520px] tw:overflow-hidden tw:bg-night tw:text-white", !playing && "is-paused")}
     >
       <div ref={ref} id="home-hero" className="carousel slide carousel-fade tw:absolute tw:inset-0 tw:z-0">
         <div className="carousel-inner tw:h-full">
           {HERO_SLIDES.map((s, i) => (
-            <div key={s.name} className={cx("carousel-item tw:h-full", i === 0 && "active")} aria-roledescription="slide" aria-label={`${i + 1} of ${HERO_SLIDES.length}`}>
+            <div key={s.name} className={cx("carousel-item tw:h-full", i === 0 && "active")} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${HERO_SLIDES.length}`}>
               {s.logo ? (
                 <div className="tw:relative tw:h-full tw:bg-black">
                   <SpaceBackdrop className="tw:absolute tw:inset-0 tw:h-full tw:w-full" />
@@ -97,12 +97,12 @@ function Hero() {
                 </div>
               ) : s.split ? (
                 <div className="tw:relative tw:h-full tw:bg-night">
-                  <Photo name={s.name} position={s.position} className="tw:absolute tw:inset-y-0 tw:right-0 tw:w-full tw:md:w-1/2 tw:xl:w-[58%]" imgClassName="tw:h-full tw:w-full tw:object-cover" />
+                  <Photo name={s.name} position={s.position} fetchPriority="low" sizes="(min-width: 1280px) 58vw, (min-width: 768px) 50vw, 100vw" className="tw:absolute tw:inset-y-0 tw:right-0 tw:w-full tw:md:w-1/2 tw:xl:w-[58%]" imgClassName="tw:h-full tw:w-full tw:object-cover" />
                   {/* soften the photo's left edge into the dark panel (left edge only; watermark corner untouched) */}
                   <div aria-hidden className="tw:absolute tw:inset-y-0 tw:hidden tw:w-[14%] tw:bg-gradient-to-r tw:from-night tw:to-transparent tw:md:left-1/2 tw:md:block tw:xl:left-[42%]" />
                 </div>
               ) : (
-                <Photo name={s.name} priority={i === 0} position={s.position} className="tw:h-full" imgClassName="tw:h-full tw:w-full tw:object-cover" />
+                <Photo name={s.name} priority={i === 0} fetchPriority={i === 0 ? undefined : "low"} sizes="100vw" position={s.position} className="tw:h-full" imgClassName="tw:h-full tw:w-full tw:object-cover" />
               )}
             </div>
           ))}
@@ -139,38 +139,66 @@ function Hero() {
           {HERO_SLIDES.map((s, i) => (
             <button key={s.name} type="button" onClick={() => Carousel.getInstance(ref.current)?.to(i)} aria-label={`Show slide ${i + 1}`} aria-current={active === i ? "true" : undefined}
               className="tw:group tw:flex tw:h-10 tw:min-w-10 tw:items-center tw:justify-center tw:px-1">
-              <span className={cx("tw:h-1.5 tw:rounded-full tw:transition-all", active === i ? "tw:w-8 tw:bg-white" : "tw:w-4 tw:bg-white/60 tw:group-hover:bg-white/90")} />
+              <span className={cx("tw:h-1.5 tw:rounded-full tw:transition-all tw:motion-reduce:transition-none tw:forced-colors:bg-[CanvasText]", active === i ? "tw:w-8 tw:bg-white" : "tw:w-4 tw:bg-white/60 tw:group-hover:bg-white/90")} />
             </button>
           ))}
         </div>
       </Container>
+      {/* Says which slide is showing. Quiet while the slideshow plays by itself, so it never interrupts. */}
+      <p className="tw:sr-only" aria-live={playing ? "off" : "polite"}>Slide {active + 1} of {HERO_SLIDES.length}</p>
     </section>
   );
 }
 
-/* Bootstrap carousel: "Life at AHC" */
+/**
+ * Bootstrap carousel: "Life at AHC". Advances every 5.5 s like the hero: not for visitors
+ * who prefer reduced motion, never while hovered or focused, and it has a pause button
+ * (WCAG 2.2.2).
+ */
 function Highlights() {
   const ref = useRef(null);
+  const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [active, setActive] = useState(0);
+  const hold = useRef(false);
   useEffect(() => {
-    const c = new Carousel(ref.current, { interval: 5500, ride: "carousel", pause: "hover", touch: true });
-    return () => c.dispose();
+    const el = ref.current;
+    const c = Carousel.getOrCreateInstance(el, { interval: false, ride: false, pause: false, touch: true });
+    const onSlid = (e) => setActive(e.to);
+    el.addEventListener("slid.bs.carousel", onSlid);
+    return () => {
+      el.removeEventListener("slid.bs.carousel", onSlid);
+      c.dispose();
+    };
   }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => {
+      if (!hold.current && !document.hidden) Carousel.getInstance(ref.current)?.next();
+    }, 5500);
+    return () => clearInterval(id);
+  }, [playing]);
   const slides = [
     { img: "/images/flyer-coworking.jpg", alt: "Coworking Office Workspace flyer", tag: "Coworking", title: "A calm workspace in Ngong", text: "Reading space, meeting space, 24 hr Wi-Fi, and teas & coffees — open 7:30 a.m. to 6:30 p.m.", to: "/programs/coworking-space", cta: "Book a space", tone: "tw:bg-night tw:text-paper" },
-    { img: "/images/flyer-raise-smart.jpg", alt: "Raise Smart, Raise Safe parenting workshop flyer", tag: "Workshops", title: "Raise Smart, Raise Safe", text: "Our free online workshop on parenting in the digital age, with Dr. John Bosco Kiingati, PhD. Ask us about the next session.", to: "/events", cta: "See events", tone: "tw:bg-rust tw:text-white" },
-    { icon: IcVideo, tag: "Digital skills", title: "Skills you can earn with", text: "Digital marketing, photography, video and editing for young people and small businesses.", to: "/programs?category=digital", cta: "Explore courses", tone: "tw:bg-gradient-to-br tw:from-rust tw:to-night tw:text-white" },
+    { img: "/images/flyer-raise-smart.jpg", alt: "Raise Smart, Raise Safe parenting workshop flyer", tag: "Workshops", title: "Raise Smart, Raise Safe", text: "Our free online workshop on parenting in the digital age, with Dr. John Bosco Kiingati, PhD. Ask us about the next session.", to: "/events", cta: "See events", tone: "tw:bg-rust-fill tw:text-white" },
+    { icon: IcVideo, tag: "Digital skills", title: "Skills you can earn with", text: "Digital marketing, photography, video and editing for young people and small businesses.", to: "/programs?category=digital", cta: "Explore courses", tone: "tw:bg-gradient-to-br tw:from-rust-fill tw:to-night tw:text-white" },
     { icon: IcMountain, tag: "Community", title: "Hikes, walks and stories", text: "Monthly Ngong Hills hikes and photo walks that bring neighbours together.", to: "/programs?category=community", cta: "Join a group", tone: "tw:bg-gradient-to-br tw:from-sage-600 tw:to-night tw:text-white" },
   ];
   return (
-    <div ref={ref} id="ahc-highlights" className="carousel slide tw:overflow-hidden tw:rounded-[2rem] tw:shadow-2xl" aria-roledescription="carousel" aria-label="Life at AHC">
+    <section ref={ref} id="ahc-highlights" className="carousel slide tw:overflow-hidden tw:rounded-[2rem] tw:shadow-2xl" aria-roledescription="carousel" aria-label="Life at AHC"
+      onMouseEnter={() => (hold.current = true)} onMouseLeave={() => (hold.current = false)}
+      onFocus={() => (hold.current = true)} onBlur={() => (hold.current = false)}>
       <div className="carousel-indicators tw:mb-5">
         {slides.map((s, i) => (
           <button key={s.title} type="button" data-bs-target="#ahc-highlights" data-bs-slide-to={i} className={i === 0 ? "active" : ""} aria-current={i === 0 ? "true" : undefined} aria-label={`Slide ${i + 1}: ${s.title}`} />
         ))}
       </div>
+      <button type="button" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+        className="tw:absolute tw:bottom-4 tw:left-16 tw:z-[2] tw:flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full tw:bg-white/15 tw:text-white tw:transition tw:hover:bg-white/30">
+        {playing ? <IcPause /> : <IcPlay />}
+      </button>
       <div className="carousel-inner">
         {slides.map((s, i) => (
-          <div key={s.title} className={cx("carousel-item", i === 0 && "active")}>
+          <div key={s.title} className={cx("carousel-item", i === 0 && "active")} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
             <div className={cx("tw:grid tw:min-h-[420px] tw:items-center tw:gap-8 tw:px-8 tw:pb-16 tw:pt-10 tw:sm:px-16 tw:md:grid-cols-[1.2fr_1fr]", s.tone)}>
               <div>
                 <span className="tw:inline-block tw:rounded-full tw:bg-white/15 tw:px-3 tw:py-1 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider">{s.tag}</span>
@@ -191,17 +219,41 @@ function Highlights() {
       </div>
       <button className="carousel-control-prev tw:w-14" type="button" data-bs-target="#ahc-highlights" data-bs-slide="prev">
         <span className="carousel-control-prev-icon" aria-hidden="true" />
-        <span className="visually-hidden">Previous</span>
+        <span className="visually-hidden">Previous slide</span>
       </button>
       <button className="carousel-control-next tw:w-14" type="button" data-bs-target="#ahc-highlights" data-bs-slide="next">
         <span className="carousel-control-next-icon" aria-hidden="true" />
-        <span className="visually-hidden">Next</span>
+        <span className="visually-hidden">Next slide</span>
+      </button>
+      <p className="tw:sr-only" aria-live={playing ? "off" : "polite"}>Slide {active + 1} of {slides.length}: {slides[active].title}</p>
+    </section>
+  );
+}
+
+/** Sliding program ticker. Pauses on hover or focus, and has its own pause button (WCAG 2.2.2). */
+function Ticker() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className={cx("marquee-pause tw:relative tw:overflow-hidden tw:bg-night tw:py-4 tw:pr-14 tw:text-paper tw:motion-reduce:pr-0", paused && "is-paused")}>
+      {/* role="list": Safari drops list semantics from flex lists without it. With reduced motion
+          the list stands still and wraps instead, without the second (looping) copy. */}
+      <ul role="list" aria-label="Programs we offer" className="tw:flex tw:w-max tw:gap-10 tw:motion-safe:animate-marquee tw:motion-reduce:w-auto tw:motion-reduce:flex-wrap tw:motion-reduce:justify-center tw:motion-reduce:gap-x-8 tw:motion-reduce:gap-y-2 tw:motion-reduce:px-4">
+        {[...ticker, ...ticker].map(([I, t], i) => (
+          <li key={i} className={cx("tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-wider", i >= ticker.length && "tw:motion-reduce:hidden")} aria-hidden={i >= ticker.length || undefined}>
+            <I className="tw:text-leaf" /> {t} <span className="tw:ml-8 tw:text-leaf/60" aria-hidden="true">✦</span>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play program ticker" : "Pause program ticker"}
+        className="tw:absolute tw:inset-y-0 tw:right-0 tw:flex tw:w-12 tw:items-center tw:justify-center tw:bg-night tw:text-paper tw:transition tw:hover:text-leaf tw:motion-reduce:hidden">
+        {paused ? <IcPlay /> : <IcPause />}
       </button>
     </div>
   );
 }
 
 export default function Home() {
+  useTitle(null);
   const programs = useResource("/programs?active=true");
   const events = useResource(`/events?date_gte=${todayISO()}&_sort=date&_order=asc&_limit=3`);
   const enrollments = useResource("/enrollments?status=enrolled");
@@ -211,16 +263,7 @@ export default function Home() {
     <>
       <Hero />
 
-      {/* Sliding program ticker */}
-      <div className="marquee-pause tw:overflow-hidden tw:bg-night tw:py-4 tw:text-paper" aria-label="Programs we offer">
-        <div className="tw:flex tw:w-max tw:animate-marquee tw:gap-10">
-          {[...ticker, ...ticker].map(([I, t], i) => (
-            <span key={i} className="tw:flex tw:shrink-0 tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:uppercase tw:tracking-wider" aria-hidden={i >= ticker.length}>
-              <I className="tw:text-leaf" /> {t} <span className="tw:ml-8 tw:text-leaf/60">✦</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <Ticker />
 
       {/* Pillars */}
       <section className="tw:py-20">
@@ -246,7 +289,7 @@ export default function Home() {
       <section className="tw:pb-20">
         <Container className="tw:grid tw:gap-6 tw:lg:grid-cols-2">
           <Link to="/about#director" data-reveal="left" className="lift tw:group tw:flex tw:flex-col tw:items-center tw:gap-6 tw:rounded-3xl tw:bg-sage-100 tw:p-7 tw:text-center tw:sm:flex-row tw:sm:text-left">
-            <Photo name="director-01-official-headshot" position="center 25%" className="tw:shrink-0" imgClassName="tw:h-40 tw:w-40 tw:rounded-full tw:object-cover tw:ring-4 tw:ring-surface tw:sm:h-44 tw:sm:w-44" />
+            <Photo name="director-01-official-headshot" sizes="11rem" position="center 25%" className="tw:shrink-0" imgClassName="tw:h-40 tw:w-40 tw:rounded-full tw:object-cover tw:ring-4 tw:ring-surface tw:sm:h-44 tw:sm:w-44" />
             <div>
               <Eyebrow>Meet the Director</Eyebrow>
               <h2 className="tw:mt-2 tw:text-2xl tw:font-semibold tw:leading-snug tw:sm:text-3xl">Leading AHC in Ngong and Marsabit</h2>
@@ -255,7 +298,7 @@ export default function Home() {
             </div>
           </Link>
           <Link to="/about#community" data-reveal="right" className="lift tw:group tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
-            <Photo name="intl-02-director-with-partner-laughing" position="50% 80%" imgClassName="tw:aspect-[16/9] tw:w-full tw:object-cover" />
+            <Photo name="intl-02-director-with-partner-laughing" sizes="(min-width: 1024px) 36rem, 100vw" position="50% 80%" imgClassName="tw:aspect-[16/9] tw:w-full tw:object-cover" />
             <div className="tw:p-6">
               <Eyebrow>A global community</Eyebrow>
               <h2 className="tw:mt-2 tw:text-2xl tw:font-semibold tw:leading-snug">Partners and friends from around the world</h2>
@@ -297,11 +340,11 @@ export default function Home() {
               [IcPhoneCall, "We confirm in 24 hours", "Our team calls or WhatsApps you to confirm and welcome you in."],
             ].map(([I, t, d], i) => (
               <li key={t} data-reveal className="lift tw:group tw:relative tw:overflow-hidden tw:rounded-3xl tw:bg-surface tw:p-7 tw:ring-1 tw:ring-ink/10">
-                <span className="tw:absolute tw:right-6 tw:top-5 tw:font-display tw:text-5xl tw:font-semibold tw:text-sage-300 tw:transition tw:duration-500 tw:group-hover:scale-125 tw:group-hover:text-rust/40">{i + 1}</span>
+                <span className="tw:absolute tw:right-6 tw:top-5 tw:font-display tw:text-5xl tw:font-semibold tw:text-sage-300 tw:transition tw:duration-500 tw:motion-safe:group-hover:scale-125 tw:group-hover:text-rust/40">{i + 1}</span>
                 <I className="icon-pop tw:h-8 tw:w-8 tw:text-rust" />
                 <h3 className="tw:mt-4 tw:text-xl tw:font-semibold">{t}</h3>
                 <p className="tw:mt-2 tw:text-sm tw:text-ink/70">{d}</p>
-                <span className="tw:absolute tw:bottom-0 tw:left-0 tw:h-1 tw:w-0 tw:bg-rust tw:transition-all tw:duration-500 tw:group-hover:w-full" aria-hidden />
+                <span className="tw:absolute tw:bottom-0 tw:left-0 tw:h-1 tw:w-0 tw:bg-rust-fill tw:transition-all tw:duration-500 tw:motion-safe:group-hover:w-full" aria-hidden />
               </li>
             ))}
           </ol>
@@ -334,7 +377,7 @@ export default function Home() {
           </div>
           <div className="tw:grid tw:gap-5">
             {(events.data ?? []).map((e) => <EventCard key={e.id} event={e} />)}
-            {events.data?.length === 0 && <p className="tw:text-ink/60">New events are coming soon — follow us on WhatsApp for updates.</p>}
+            {events.data?.length === 0 && <p className="tw:text-ink/70">New events are coming soon — follow us on WhatsApp for updates.</p>}
           </div>
         </Container>
       </section>
@@ -355,12 +398,12 @@ export default function Home() {
       <section className="tw:py-20">
         <Container className="tw:grid tw:items-center tw:gap-10 tw:overflow-hidden tw:rounded-[2rem] tw:bg-night tw:p-6 tw:text-paper tw:sm:p-10 tw:lg:grid-cols-[1.1fr_1fr] tw:lg:p-14">
           <div data-reveal="left">
-            <Eyebrow className="tw:text-leaf">Kony House RM: B01</Eyebrow>
+            <Eyebrow color="tw:text-leaf">Kony House RM: B01</Eyebrow>
             <h2 className="tw:mt-3 tw:text-4xl tw:font-semibold tw:leading-tight">Coworking Office Workspace</h2>
             <p className="tw:mt-4 tw:text-paper/75">A calm, connected place to work, study or meet clients in Ngong.</p>
             <ul className="tw:mt-6 tw:grid tw:gap-3 tw:sm:grid-cols-2">
               {[[IcBookOpen, "Reading space"], [IcWifi, "24 hr Wi-Fi access"], [IcUsers, "Meeting space"], [IcCoffee, "Teas & coffees offered"], [IcClock, "7:30 a.m. – 6:30 p.m."]].map(([I, t]) => (
-                <li key={t} className="tw:group tw:flex tw:items-center tw:gap-3"><span className="tw:flex tw:h-9 tw:w-9 tw:items-center tw:justify-center tw:rounded-xl tw:bg-leaf tw:text-night tw:transition tw:duration-300 tw:group-hover:rotate-12 tw:group-hover:scale-110"><I /></span>{t}</li>
+                <li key={t} className="tw:group tw:flex tw:items-center tw:gap-3"><span className="tw:flex tw:h-9 tw:w-9 tw:items-center tw:justify-center tw:rounded-xl tw:bg-leaf tw:text-night tw:transition tw:duration-300 tw:motion-safe:group-hover:rotate-12 tw:motion-safe:group-hover:scale-110"><I /></span>{t}</li>
               ))}
             </ul>
             <div className="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
@@ -368,7 +411,7 @@ export default function Home() {
               <ButtonLink to={SITE.phoneHref} variant="outline" className="tw:border-paper/25 tw:text-paper tw:hover:border-leaf tw:hover:text-leaf">Call {SITE.phone}</ButtonLink>
             </div>
           </div>
-          <div data-reveal="right" className="zoom tw:mx-auto tw:w-full tw:max-w-sm tw:rounded-2xl tw:shadow-2xl tw:transition tw:duration-500 tw:hover:rotate-0 tw:lg:rotate-2">
+          <div data-reveal="right" className="zoom tw:mx-auto tw:w-full tw:max-w-sm tw:rounded-2xl tw:shadow-2xl tw:transition tw:duration-500 tw:motion-safe:hover:rotate-0 tw:lg:rotate-2">
             <img src="/images/flyer-coworking.jpg" alt="Coworking Office Workspace flyer: reading space, 24 hr Wi-Fi, meeting space, open 7.30 a.m. to 6.30 p.m. at Kony House, Ngong" width="900" height="1273" loading="lazy" className="tw:w-full" />
           </div>
         </Container>
@@ -403,8 +446,8 @@ export default function Home() {
       {/* Final CTA */}
       <section className="tw:pb-4">
         <Container>
-          <div data-reveal="zoom" className="tw:group tw:relative tw:overflow-hidden tw:rounded-[2rem] tw:bg-rust tw:px-6 tw:py-14 tw:text-center tw:text-white tw:sm:px-12">
-            <div className="dots tw:pointer-events-none tw:absolute tw:inset-0 tw:opacity-30 tw:transition tw:duration-[2000ms] tw:group-hover:scale-110" aria-hidden />
+          <div data-reveal="zoom" className="tw:group tw:relative tw:overflow-hidden tw:rounded-[2rem] tw:bg-rust-fill tw:px-6 tw:py-14 tw:text-center tw:text-white tw:sm:px-12">
+            <div className="dots tw:pointer-events-none tw:absolute tw:inset-0 tw:opacity-30 tw:transition tw:duration-[2000ms] tw:motion-safe:group-hover:scale-110" aria-hidden />
             <h2 className="tw:relative tw:text-3xl tw:font-semibold tw:sm:text-4xl">Ready to start learning with AHC?</h2>
             <p className="tw:relative tw:mx-auto tw:mt-3 tw:max-w-xl tw:text-white/85">Send a request today and we'll get back to you within 24 hours.</p>
             <div className="tw:relative tw:mt-8 tw:flex tw:flex-wrap tw:justify-center tw:gap-3">

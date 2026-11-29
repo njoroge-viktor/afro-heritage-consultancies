@@ -5,9 +5,9 @@ import {
   IcInfo, IcRefreshCw, IcSearch, IcStickyNote, IcTarget, IcTimer, IcTrash2, IcTriangleAlert, IcUsers,
 } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
-import { Badge, Button, Container, ErrorState, Field, Loading, Modal, cx, inputClass, useToast } from "../components/ui";
+import { Badge, Button, Container, ErrorState, Field, Loading, Modal, cx, focusFirstInvalid, inputClass, useTitle, useToast } from "../components/ui";
 import { api, exportDb, hasLocalEdits, importDb, resetLocalData, seatsLeft, useResource } from "../lib/api";
-import { CATEGORIES, EVENT_TYPES, STATUSES, formatDate, formatFee, timeAgo, todayISO, validPhone } from "../lib/site";
+import { CATEGORIES, EVENT_TYPES, STATUSES, formatDate, formatFee, safeUrl, timeAgo, todayISO, validPhone } from "../lib/site";
 
 // NOTE: client-side gate only — it hides the dashboard, it does not secure data. There is no backend:
 // data comes from public/db.json and staff changes are stored in this browser (see lib/api.js).
@@ -33,18 +33,19 @@ function Gate({ onOk }) {
       >
         <span className="tw:flex tw:h-12 tw:w-12 tw:items-center tw:justify-center tw:rounded-2xl tw:bg-sage-300 tw:text-xl"><IcLock /></span>
         <h1 className="tw:mt-5 tw:text-2xl tw:font-semibold">AHC staff area</h1>
-        <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/65">Enter the staff passcode to manage requests, programs and events.</p>
-        <Field label="Passcode" htmlFor="pc" error={err}>
+        <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/70">Enter the staff passcode to manage requests, programs and events.</p>
+        <Field label="Passcode" htmlFor="pc" error={err} live>
           <input id="pc" type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!err} className={inputClass} autoFocus />
         </Field>
         <Button type="submit" className="tw:mt-5 tw:w-full">Enter</Button>
-        <Link to="/" className="tw:mt-4 tw:block tw:text-center tw:text-sm tw:text-ink/60 tw:hover:text-ink">← Back to website</Link>
+        <Link to="/" className="tw:mt-4 tw:block tw:text-center tw:text-sm tw:text-ink/70 tw:hover:text-ink">← Back to website</Link>
       </form>
     </Container>
   );
 }
 
 export default function Admin() {
+  useTitle("Staff area");
   const [ok, setOk] = useState(() => sessionStorage.getItem(KEY) === "1");
   if (!ok) return <Gate onOk={() => setOk(true)} />;
   return <Dashboard onLogout={() => { sessionStorage.removeItem(KEY); setOk(false); }} />;
@@ -129,7 +130,7 @@ function LogRequest({ programs, events, onDone }) {
     if (!validPhone(f.phone)) er.phone = "Add a valid phone number.";
     if (!f.target) er.target = "Choose a program or event.";
     setErr(er);
-    if (Object.keys(er).length) return;
+    if (Object.keys(er).length) return focusFirstInvalid(e.currentTarget);
     const now = new Date().toISOString();
     await api.post("/enrollments", {
       name: f.name.trim(), phone: f.phone.trim(),
@@ -168,9 +169,9 @@ function LogRequest({ programs, events, onDone }) {
 function Stat({ icon: I, label, value, sub, tone = "" }) {
   return (
     <div className={cx("tw:rounded-3xl tw:bg-surface tw:p-5 tw:ring-1 tw:ring-ink/10", tone)}>
-      <p className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/55"><I className="tw:h-4 tw:w-4" />{label}</p>
+      <p className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/70"><I className="tw:h-4 tw:w-4" />{label}</p>
       <p className="tw:mt-2 tw:font-display tw:text-3xl tw:font-semibold">{value}</p>
-      {sub && <div className="tw:mt-1 tw:text-xs tw:text-ink/60">{sub}</div>}
+      {sub && <div className="tw:mt-1 tw:text-xs tw:text-ink/70">{sub}</div>}
     </div>
   );
 }
@@ -218,22 +219,24 @@ function Dashboard({ onLogout }) {
 
       <div className="tw:mt-8 tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
         <Stat icon={IcTarget} label={`Requests · last ${GOAL.weeks} weeks`} value={`${stats.recent}/${GOAL.requests}`}
-          sub={<div className="tw:mt-2 tw:h-2 tw:overflow-hidden tw:rounded-full tw:bg-ink/10"><div className="tw:h-full tw:rounded-full tw:bg-rust" style={{ width: `${Math.min(100, (stats.recent / GOAL.requests) * 100)}%` }} /></div>} />
+          sub={<div className="tw:mt-2 tw:h-2 tw:overflow-hidden tw:rounded-full tw:bg-ink/10"><div className="tw:h-full tw:rounded-full tw:bg-rust-fill" style={{ width: `${Math.min(100, (stats.recent / GOAL.requests) * 100)}%` }} /></div>} />
         <Stat icon={IcInbox} label="New — need a reply" value={stats.fresh} sub="Move to Contacted once you've called" />
         <Stat icon={IcTriangleAlert} label="Overdue (> 24 h)" value={stats.overdue} sub={stats.overdue ? "Reply to these first" : "All caught up"} tone={stats.overdue ? "tw:bg-red-50 tw:ring-red-200" : ""} />
         <Stat icon={IcTimer} label="Avg. first response" value={stats.avgH === null ? "—" : stats.avgH < 1 ? `${Math.round(stats.avgH * 60)} min` : `${stats.avgH.toFixed(1)} h`} sub="Target: within 24 hours" />
       </div>
 
-      <div role="tablist" className="tw:mt-10 tw:flex tw:flex-wrap tw:gap-2 tw:border-b tw:border-ink/10">
+      {/* Section switcher: buttons with aria-pressed (a plain, keyboard-friendly pattern) rather than ARIA tabs. */}
+      <div role="group" aria-label="Dashboard section" className="tw:mt-10 tw:flex tw:flex-wrap tw:gap-2 tw:border-b tw:border-ink/10">
         {tabs.map(([id, l, n]) => (
-          <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={cx("tw:-mb-px tw:flex tw:items-center tw:gap-2 tw:border-b-2 tw:px-4 tw:py-3 tw:text-sm tw:font-semibold", tab === id ? "tw:border-rust tw:text-rust" : "tw:border-transparent tw:text-ink/60 tw:hover:text-ink")}>
-            {l}{n ? <span className="tw:rounded-full tw:bg-rust tw:px-2 tw:py-0.5 tw:text-xs tw:text-white">{n}</span> : null}
+          <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
+            className={cx("tw:-mb-px tw:flex tw:items-center tw:gap-2 tw:border-b-2 tw:px-4 tw:py-3 tw:text-sm tw:font-semibold", tab === id ? "tw:border-rust tw:text-rust" : "tw:border-transparent tw:text-ink/70 tw:hover:text-ink")}>
+            {l}{n ? <span className="tw:rounded-full tw:bg-rust-fill tw:px-2 tw:py-0.5 tw:text-xs tw:text-white">{n}<span className="tw:sr-only"> new</span></span> : null}
           </button>
         ))}
       </div>
 
       <div className="tw:mt-6">
+        <h2 className="tw:sr-only">{tabs.find(([id]) => id === tab)[1]}</h2>
         {tab === "requests" && <Requests res={enrollments} programs={programs.data ?? []} events={events.data ?? []} />}
         {tab === "messages" && <Messages res={messages} />}
         {tab === "programs" && <ProgramsAdmin res={programs} enrollments={enrollments.data ?? []} />}
@@ -278,7 +281,11 @@ function Requests({ res, programs, events }) {
 
   const exportCsv = () => {
     const cols = ["createdAt", "name", "phone", "programTitle", "eventTitle", "learnerLevel", "status", "message", "notes"];
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    // Quote every cell; a leading ' stops spreadsheet apps running cells that start like a formula (CSV injection).
+    const esc = (v) => {
+      const s = String(v ?? "");
+      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
+    };
     const csv = [cols.join(","), ...list.map((r) => cols.map((c) => esc(r[c])).join(","))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
@@ -289,11 +296,11 @@ function Requests({ res, programs, events }) {
 
   return (
     <>
-      <div className="tw:mb-5 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-        <div className="tw:flex tw:flex-wrap tw:gap-1 tw:rounded-full tw:bg-surface tw:p-1 tw:ring-1 tw:ring-ink/10">
+      <search className="tw:mb-5 tw:flex tw:flex-wrap tw:items-center tw:gap-3">
+        <div role="group" aria-label="Status" className="tw:flex tw:flex-wrap tw:gap-1 tw:rounded-full tw:bg-surface tw:p-1 tw:ring-1 tw:ring-ink/10">
           {[{ id: "all", label: "All" }, ...STATUSES].map((s) => {
             const n = s.id === "all" ? res.data.length : res.data.filter((r) => r.status === s.id).length;
-            return <button key={s.id} type="button" aria-pressed={status === s.id} onClick={() => setStatus(s.id)} className={cx("tw:rounded-full tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold", status === s.id ? "tw:bg-ink tw:text-cream" : "tw:text-ink/65")}>{s.label} <span className="tw:opacity-60">{n}</span></button>;
+            return <button key={s.id} type="button" aria-pressed={status === s.id} onClick={() => setStatus(s.id)} className={cx("tw:rounded-full tw:px-3 tw:py-1.5 tw:text-sm tw:font-semibold", status === s.id ? "tw:bg-ink tw:text-cream" : "tw:text-ink/70")}>{s.label} <span className="tw:font-normal">{n}</span></button>;
           })}
         </div>
         <select aria-label="Filter by program" value={prog} onChange={(e) => setProg(e.target.value)} className={cx(inputClass, "tw:w-auto tw:py-2")}>
@@ -301,19 +308,19 @@ function Requests({ res, programs, events }) {
           {programs.map((p) => <option key={p.id} value={String(p.id)}>{p.title}</option>)}
         </select>
         <div className="tw:relative tw:min-w-48 tw:flex-1">
-          <IcSearch className="tw:absolute tw:left-3 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink/40" />
+          <IcSearch className="tw:absolute tw:left-3 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink/60" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, phone, message…" aria-label="Search requests" className={cx(inputClass, "tw:py-2 tw:pl-9")} />
         </div>
         <Button variant="outline" size="sm" onClick={exportCsv} disabled={!list.length}><IcDownload /> Export CSV</Button>
         <Button size="sm" onClick={() => setLogOpen(true)}><IcUsers /> Log WhatsApp request</Button>
-      </div>
+      </search>
       <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Log a request" wide>
-        <p className="tw:mb-5 tw:text-sm tw:text-ink/65">Record a request that came in on WhatsApp or by phone so it shows up in tracking and stats.</p>
+        <p className="tw:mb-5 tw:text-sm tw:text-ink/70">Record a request that came in on WhatsApp or by phone so it shows up in tracking and stats.</p>
         <LogRequest programs={programs} events={events} onDone={() => setLogOpen(false)} />
       </Modal>
 
       {!list.length ? (
-        <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/60">No enrollment requests {status !== "all" ? `marked “${status}”` : "yet"}. Requests arrive on WhatsApp — use “Log WhatsApp request” to track them here.</p>
+        <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/70">No enrollment requests {status !== "all" ? `marked “${status}”` : "yet"}. Requests arrive on WhatsApp — use “Log WhatsApp request” to track them here.</p>
       ) : (
         <div className="tw:space-y-3">
           {list.map((r) => {
@@ -331,11 +338,11 @@ function Requests({ res, programs, events }) {
                     <a href={`tel:${r.phone.replace(/\s/g, "")}`} className="tw:flex tw:items-center tw:gap-1 tw:text-ink/75 tw:hover:text-rust"><IcPhone className="tw:h-3.5 tw:w-3.5" />{r.phone}</a>
                     <a href={waLink(r.phone, waText(r))} target="_blank" rel="noreferrer" className="tw:flex tw:items-center tw:gap-1 tw:text-green-700 tw:hover:underline"><IcWhatsapp />WhatsApp</a>
                   </p>
-                  <p className="tw:mt-1 tw:text-xs tw:text-ink/55">Received {timeAgo(r.createdAt)} · {new Date(r.createdAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
+                  <p className="tw:mt-1 tw:text-xs tw:text-ink/70">Received {timeAgo(r.createdAt)} · {new Date(r.createdAt).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}</p>
                 </div>
                 <div className="tw:min-w-0 tw:text-sm">
                   <p className="tw:font-semibold">{r.eventTitle || r.programTitle || "—"}</p>
-                  {event && r.programTitle && <p className="tw:text-xs tw:text-ink/55">Program: {r.programTitle}</p>}
+                  {event && r.programTitle && <p className="tw:text-xs tw:text-ink/70">Program: {r.programTitle}</p>}
                   {r.learnerLevel && <p className="tw:text-ink/70">Level: {r.learnerLevel}</p>}
                   {r.message && <p className="tw:mt-1 tw:line-clamp-3 tw:text-ink/70">“{r.message}”</p>}
                   {r.notes && <p className="tw:mt-2 tw:rounded-lg tw:bg-sage-100 tw:px-3 tw:py-1.5 tw:text-xs"><b>Note:</b> {r.notes}</p>}
@@ -377,7 +384,7 @@ function Messages({ res }) {
   const toast = useToast();
   if (res.loading && !res.data) return <Loading />;
   if (res.error) return <ErrorState onRetry={res.reload} />;
-  if (!res.data.length) return <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/60">No messages yet.</p>;
+  if (!res.data.length) return <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/70">No messages yet.</p>;
   const toggle = async (m) => { await api.patch(`/messages/${m.id}`, { status: m.status === "unread" ? "read" : "unread" }); res.reload(); };
   return (
     <div className="tw:space-y-3">
@@ -385,12 +392,12 @@ function Messages({ res }) {
         <article key={m.id} className={cx("tw:rounded-3xl tw:bg-surface tw:p-5 tw:ring-1", m.status === "unread" ? "tw:ring-rust/40" : "tw:ring-ink/10")}>
           <div className="tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-3">
             <div>
-              <h3 className="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-base tw:font-semibold">{m.status === "unread" && <span className="tw:h-2 tw:w-2 tw:rounded-full tw:bg-rust" aria-label="Unread" />}{m.name} <span className="tw:text-sm tw:font-normal tw:text-ink/55">· {m.subject || "General question"}</span></h3>
+              <h3 className="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-base tw:font-semibold">{m.status === "unread" && <><span className="tw:h-2 tw:w-2 tw:rounded-full tw:bg-rust-fill" aria-hidden="true" /><span className="tw:sr-only">Unread: </span></>}{m.name} <span className="tw:text-sm tw:font-normal tw:text-ink/70">· {m.subject || "General question"}</span></h3>
               <p className="tw:mt-1 tw:flex tw:flex-wrap tw:gap-3 tw:text-sm tw:text-ink/70">
                 {m.phone && <a href={`tel:${m.phone.replace(/\s/g, "")}`} className="tw:flex tw:items-center tw:gap-1 tw:hover:text-rust"><IcPhone className="tw:h-3.5 tw:w-3.5" />{m.phone}</a>}
                 {m.phone && <a href={waLink(m.phone, `Hello ${m.name.split(" ")[0]}, thanks for your message to Afro Heritage Consultancies.`)} target="_blank" rel="noreferrer" className="tw:flex tw:items-center tw:gap-1 tw:text-green-700"><IcWhatsapp />WhatsApp</a>}
                 {m.email && <a href={`mailto:${m.email}`} className="tw:flex tw:items-center tw:gap-1 tw:hover:text-rust"><IcMail className="tw:h-3.5 tw:w-3.5" />{m.email}</a>}
-                <span className="tw:text-ink/50">{timeAgo(m.createdAt)}</span>
+                <span className="tw:text-ink/70">{timeAgo(m.createdAt)}</span>
               </p>
             </div>
             <div className="tw:flex tw:gap-1">
@@ -430,7 +437,7 @@ function ProgramsAdmin({ res, enrollments }) {
     if (edit.fee !== "" && (isNaN(edit.fee) || Number(edit.fee) < 0)) er.fee = "Fee must be a number (or leave blank).";
     if (!(Number(edit.capacity) > 0)) er.capacity = "Capacity must be at least 1.";
     setErrors(er);
-    if (Object.keys(er).length) return;
+    if (Object.keys(er).length) return focusFirstInvalid(e.currentTarget);
     const body = {
       ...edit, slug, title: edit.title.trim(),
       fee: edit.fee === "" ? null : Number(edit.fee),
@@ -451,20 +458,21 @@ function ProgramsAdmin({ res, enrollments }) {
       <div className="tw:mb-5 tw:flex tw:justify-end"><Button onClick={() => open(null)}><IcPlus /> Add program</Button></div>
       <div className="tw:overflow-x-auto tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
         <table className="tw:w-full tw:min-w-[760px] tw:text-left tw:text-sm">
-          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/60"><tr><th className="tw:p-4">Program</th><th className="tw:p-4">Category</th><th className="tw:p-4">Fee</th><th className="tw:p-4">Seats left</th><th className="tw:p-4">Status</th><th className="tw:p-4" /></tr></thead>
+          <caption className="tw:sr-only">Programs</caption>
+          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Program</th><th scope="col" className="tw:p-4">Category</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4">Seats left</th><th scope="col" className="tw:p-4">Shown on website</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
           <tbody className="tw:divide-y tw:divide-ink/10">
             {res.data.map((p) => (
               <tr key={p.id}>
-                <td className="tw:p-4"><p className="tw:font-semibold">{p.title}</p><p className="tw:text-xs tw:text-ink/55">/programs/{p.slug}</p></td>
+                <td className="tw:p-4"><p className="tw:font-semibold">{p.title}</p><p className="tw:text-xs tw:text-ink/70">/programs/{p.slug}</p></td>
                 <td className="tw:p-4">{CATEGORIES[p.category]?.label}</td>
                 <td className="tw:p-4">{formatFee(p.fee, p.feeUnit)}</td>
                 <td className="tw:p-4">{seatsLeft(p, enrollments)} / {p.capacity}</td>
                 <td className="tw:p-4">
                   <button type="button" onClick={async () => { await api.patch(`/programs/${p.id}`, { active: !p.active }); res.reload(); }} aria-pressed={p.active}
-                    className={cx("tw:rounded-full tw:px-3 tw:py-1 tw:text-xs tw:font-semibold", p.active ? "tw:bg-emerald-100 tw:text-emerald-800" : "tw:bg-ink/10 tw:text-ink/60")}>{p.active ? "Live" : "Hidden"}</button>
+                    className={cx("tw:rounded-full tw:px-3 tw:py-1 tw:text-xs tw:font-semibold", p.active ? "tw:bg-emerald-100 tw:text-emerald-800" : "tw:bg-ink/10 tw:text-ink/75")}>{p.active ? "Live" : "Hidden"}<span className="tw:sr-only"> on website: {p.title}</span></button>
                 </td>
                 <td className="tw:p-4 tw:text-right tw:whitespace-nowrap">
-                  {p.active && <Link to={`/programs/${p.slug}`} target="_blank" className="tw:mr-1 tw:inline-flex tw:rounded-full tw:p-2 tw:text-ink/60 tw:hover:bg-ink/5" aria-label={`View ${p.title}`}><IcExternalLink /></Link>}
+                  {p.active && <Link to={`/programs/${p.slug}`} target="_blank" className="tw:mr-1 tw:inline-flex tw:rounded-full tw:p-2 tw:text-ink/70 tw:hover:bg-ink/5" aria-label={`View ${p.title} (opens in a new tab)`}><IcExternalLink /></Link>}
                   <Button variant="ghost" size="sm" aria-label={`Edit ${p.title}`} onClick={() => open(p)}><IcPencil /></Button>
                   <Button variant="ghost" size="sm" aria-label={`Delete ${p.title}`} onClick={() => setDel(p)}><IcTrash2 /></Button>
                 </td>
@@ -526,9 +534,10 @@ function EventsAdmin({ res, programs }) {
     if (edit.title.trim().length < 3) er.title = "Add a title.";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(edit.date)) er.date = "Pick a date.";
     if (edit.endTime <= edit.startTime) er.endTime = "End time must be after the start.";
+    if (edit.image.trim() && !safeUrl(edit.image)) er.image = "Use a site path like /images/flyer.jpg, or an https:// address.";
     setErrors(er);
-    if (Object.keys(er).length) return;
-    const body = { ...edit, title: edit.title.trim(), fee: Number(edit.fee) || 0, capacity: Number(edit.capacity) || 0, programId: edit.programId ? Number(edit.programId) : null, image: edit.image || null };
+    if (Object.keys(er).length) return focusFirstInvalid(e.currentTarget);
+    const body = { ...edit, title: edit.title.trim(), fee: Number(edit.fee) || 0, capacity: Number(edit.capacity) || 0, programId: edit.programId ? Number(edit.programId) : null, image: safeUrl(edit.image) };
     if (edit.id) await api.patch(`/events/${edit.id}`, body);
     else await api.post("/events", body);
     toast({ tone: "success", title: edit.id ? "Event updated" : "Event added", desc: body.title });
@@ -541,11 +550,12 @@ function EventsAdmin({ res, programs }) {
       <div className="tw:mb-5 tw:flex tw:justify-end"><Button onClick={() => { setErrors({}); setEdit({ ...emptyEvent }); }}><IcCalendarPlus /> Add event</Button></div>
       <div className="tw:overflow-x-auto tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
         <table className="tw:w-full tw:min-w-[720px] tw:text-left tw:text-sm">
-          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/60"><tr><th className="tw:p-4">Event</th><th className="tw:p-4">Date</th><th className="tw:p-4">Type</th><th className="tw:p-4">Fee</th><th className="tw:p-4" /></tr></thead>
+          <caption className="tw:sr-only">Events</caption>
+          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Event</th><th scope="col" className="tw:p-4">Date</th><th scope="col" className="tw:p-4">Type</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
           <tbody className="tw:divide-y tw:divide-ink/10">
             {res.data.map((ev) => (
               <tr key={ev.id}>
-                <td className="tw:p-4"><p className="tw:font-semibold">{ev.title}</p><p className="tw:text-xs tw:text-ink/55">{ev.location}</p></td>
+                <td className="tw:p-4"><p className="tw:font-semibold">{ev.title}</p><p className="tw:text-xs tw:text-ink/70">{ev.location}</p></td>
                 <td className="tw:p-4 tw:whitespace-nowrap">{formatDate(ev.date)}</td>
                 <td className="tw:p-4">{EVENT_TYPES[ev.type] ?? ev.type}</td>
                 <td className="tw:p-4">{formatFee(ev.fee)}</td>
@@ -575,7 +585,7 @@ function EventsAdmin({ res, programs }) {
               <Field label="Capacity" htmlFor="e-cap"><input id="e-cap" type="number" min="0" value={edit.capacity} onChange={set("capacity")} className={inputClass} /></Field>
             </div>
             <Field label="Description" htmlFor="e-desc"><textarea id="e-desc" rows={3} value={edit.description} onChange={set("description")} className={inputClass} /></Field>
-            <Field label="Flyer image URL (optional)" htmlFor="e-img" hint="e.g. /images/flyer-raise-smart.jpg — put files in public/images"><input id="e-img" value={edit.image} onChange={set("image")} className={inputClass} /></Field>
+            <Field label="Flyer image URL (optional)" htmlFor="e-img" error={errors.image} hint="e.g. /images/flyer-raise-smart.jpg — put files in public/images"><input id="e-img" value={edit.image} onChange={set("image")} className={inputClass} /></Field>
             <div className="tw:flex tw:justify-end tw:gap-2 tw:pt-2"><Button variant="outline" onClick={() => setEdit(null)}>Cancel</Button><Button type="submit">{edit.id ? "Save changes" : "Add event"}</Button></div>
           </form>
         )}

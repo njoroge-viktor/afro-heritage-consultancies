@@ -8,34 +8,60 @@
     <meta name="theme-color" content="#D3D88E" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/images/icon-192.png" />
+    <!-- Link previews (WhatsApp, Facebook, X…). og:image must be a full https:// address:
+         the build (vite.config.js) puts the site's address in front of it on Netlify. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Afro Heritage Consultancies" />
     <meta property="og:title" content="Afro Heritage Consultancies" />
     <meta property="og:description" content="Touching Minds, Educating Hearts — tuition, digital skills and community programs in Ngong." />
     <meta property="og:image" content="/images/logo-dark.jpg" />
+    <meta property="og:image:width" content="800" />
+    <meta property="og:image:height" content="800" />
+    <meta property="og:image:alt" content="The Afro Heritage Consultancies eagle logo" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="color-scheme" content="light dark" />
     <script>
-      // Apply the saved (or system) theme before first paint to avoid a flash.
+      // Before first paint: apply the visitor's light/dark override, else follow the system.
+      // Only a choice that differs from the system is stored (see ThemeToggle in src/components/ui.jsx).
+      // This script is allowed by a hash in the Content-Security-Policy, which the build
+      // (vite.config.js) recomputes, so it can be edited freely.
       (function () {
+        var d = document.documentElement, sys = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", s = null;
         try {
-          var t = localStorage.getItem("ahc-theme");
-          if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          document.documentElement.setAttribute("data-theme", t);
-          document.documentElement.setAttribute("data-bs-theme", t);
+          var old = localStorage.getItem("ahc-theme"); // the old toggle stored every choice
+          if (old) {
+            localStorage.removeItem("ahc-theme");
+            if (old !== sys) localStorage.setItem("color-scheme", old);
+          }
+          s = localStorage.getItem("color-scheme");
         } catch (e) {}
+        if (s !== "light" && s !== "dark") s = null;
+        document.querySelector('meta[name="color-scheme"]').content = s || "light dark";
+        d.setAttribute("data-theme", s || sys);
+        d.setAttribute("data-bs-theme", s || sys);
       })();
     </script>
     <script>
       // Home page only: start downloading the hero photo (the LCP image) before the app renders.
+      // srcset and sizes must match the hero's <source> (Photo in src/components/media.jsx)
+      // exactly, or the browser downloads the photo twice.
       if (location.pathname === "/") {
-        var l = document.createElement("link");
+        var l = document.createElement("link"), h = "/images/site/01-hero/hero-01-classroom-ai-lesson";
         l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.fetchPriority = "high";
-        l.href = "/images/site/01-hero/hero-01-classroom-ai-lesson.webp";
+        l.href = h + ".webp";
+        l.imageSrcset = h + "-480w.webp 480w, " + h + "-800w.webp 800w, " + h + "-1200w.webp 1200w, " + h + ".webp 1920w";
+        l.imageSizes = "100vw";
         document.head.appendChild(l);
       }
     </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <noscript>
+      <p>
+        This website needs JavaScript. You can still reach Afro Heritage Consultancies on
+        <a href="tel:+254117455148">+254 117 455 148</a> or on <a href="https://wa.me/254117455148">WhatsApp</a>.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
