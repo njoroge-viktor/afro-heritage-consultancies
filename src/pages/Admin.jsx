@@ -1,54 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  IcCalendarPlus, IcDownload, IcExternalLink, IcInbox, IcLock, IcLogOut, IcMail, IcMailOpen, IcPencil, IcPhone, IcPlus,
+  IcCalendarPlus, IcDownload, IcExternalLink, IcInbox, IcLogOut, IcMail, IcMailOpen, IcPencil, IcPhone, IcPlus,
   IcInfo, IcRefreshCw, IcSearch, IcStickyNote, IcTarget, IcTimer, IcTrash2, IcTriangleAlert, IcUsers,
 } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
 import { Badge, Button, Container, ErrorState, Field, Loading, Modal, cx, focusFirstInvalid, inputClass, useTitle, useToast } from "../components/ui";
+import { useAuth } from "../lib/auth";
+import { RequireUser } from "./Login";
+import { BlogAdmin, MembersAdmin } from "./AdminBlog";
 import { api, exportDb, hasLocalEdits, importDb, resetLocalData, seatsLeft, useResource } from "../lib/api";
 import { CATEGORIES, EVENT_TYPES, STATUSES, formatDate, formatFee, safeUrl, timeAgo, todayISO, validPhone } from "../lib/site";
 
-// NOTE: client-side gate only — it hides the dashboard, it does not secure data. There is no backend:
-// data comes from public/db.json and staff changes are stored in this browser (see lib/api.js).
-const PASSCODE = import.meta.env.VITE_ADMIN_PASSCODE || "ahc-admin";
-const KEY = "ahc-admin-ok";
 const DAY = 864e5;
 const GOAL = { requests: 30, weeks: 8 };
 
-function Gate({ onOk }) {
-  const [code, setCode] = useState("");
-  const [err, setErr] = useState("");
-  return (
-    <Container className="tw:flex tw:min-h-[70vh] tw:items-center tw:justify-center tw:py-16">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (code === PASSCODE) {
-            sessionStorage.setItem(KEY, "1");
-            onOk();
-          } else setErr("Incorrect passcode.");
-        }}
-        className="tw:w-full tw:max-w-sm tw:rounded-3xl tw:bg-surface tw:p-8 tw:shadow-xl tw:ring-1 tw:ring-ink/10"
-      >
-        <span className="tw:flex tw:h-12 tw:w-12 tw:items-center tw:justify-center tw:rounded-2xl tw:bg-sage-300 tw:text-xl"><IcLock /></span>
-        <h1 className="tw:mt-5 tw:text-2xl tw:font-semibold">AHC staff area</h1>
-        <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/70">Enter the staff passcode to manage requests, programs and events.</p>
-        <Field label="Passcode" htmlFor="pc" error={err} live>
-          <input id="pc" type="password" autoComplete="current-password" value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!err} className={inputClass} autoFocus />
-        </Field>
-        <Button type="submit" className="tw:mt-5 tw:w-full">Enter</Button>
-        <Link to="/" className="tw:mt-4 tw:block tw:text-center tw:text-sm tw:text-ink/70 tw:hover:text-ink">← Back to website</Link>
-      </form>
-    </Container>
-  );
-}
-
+/*
+ * The admin dashboard needs a signed-in admin (see netlify/functions and lib/auth.jsx).
+ * Blog posts and members are shared through the server. Enrollment requests, messages,
+ * programs and events are still kept in this browser on top of db.json (see lib/api.js).
+ */
 export default function Admin() {
   useTitle("Staff area");
-  const [ok, setOk] = useState(() => sessionStorage.getItem(KEY) === "1");
-  if (!ok) return <Gate onOk={() => setOk(true)} />;
-  return <Dashboard onLogout={() => { sessionStorage.removeItem(KEY); setOk(false); }} />;
+  return <RequireUser role="admin"><AdminDashboard /></RequireUser>;
+}
+
+function AdminDashboard() {
+  const { signOut } = useAuth();
+  const navigate = useNavigate();
+  // Leave the admin page first, or the sign-in guard would redirect to /login.
+  return <Dashboard onLogout={async () => { navigate("/"); await signOut(); }} />;
 }
 
 /* ---------- No-backend data controls ---------- */
@@ -181,7 +162,9 @@ function Dashboard({ onLogout }) {
   const messages = useResource("/messages?_sort=createdAt&_order=desc");
   const programs = useResource("/programs");
   const events = useResource("/events?_sort=date&_order=asc");
-  const [tab, setTab] = useState("requests");
+  const [params, setParams] = useSearchParams();
+  const tab = params.get("tab") ?? "requests";
+  const setTab = (t) => setParams(t === "requests" ? {} : { tab: t }, { replace: true });
 
   const stats = useMemo(() => {
     const list = enrollments.data ?? [];
@@ -196,6 +179,8 @@ function Dashboard({ onLogout }) {
 
   const reloadAll = () => [enrollments, messages, programs, events].forEach((r) => r.reload());
   const tabs = [
+    ["blog", "Blog posts", null],
+    ["members", "Members", null],
     ["requests", `Enrollment requests`, stats.fresh],
     ["messages", "Messages", stats.unread],
     ["programs", "Programs", null],
@@ -236,7 +221,9 @@ function Dashboard({ onLogout }) {
       </div>
 
       <div className="tw:mt-6">
-        <h2 className="tw:sr-only">{tabs.find(([id]) => id === tab)[1]}</h2>
+        <h2 className="tw:sr-only">{tabs.find(([id]) => id === tab)?.[1]}</h2>
+        {tab === "blog" && <BlogAdmin />}
+        {tab === "members" && <MembersAdmin />}
         {tab === "requests" && <Requests res={enrollments} programs={programs.data ?? []} events={events.data ?? []} />}
         {tab === "messages" && <Messages res={messages} />}
         {tab === "programs" && <ProgramsAdmin res={programs} enrollments={enrollments.data ?? []} />}

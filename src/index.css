@@ -290,3 +290,230 @@ h1, h2, h3 {
 [data-theme="dark"] .accordion-button::after { filter: invert(1) brightness(1.4); }
 .offcanvas { --bs-offcanvas-bg: var(--ahc-cream); --bs-offcanvas-color: var(--ahc-ink); }
 .tooltip { --bs-tooltip-bg: var(--ahc-ink); --bs-tooltip-color: var(--ahc-cream); font-family: inherit; }
+
+/* ---------- Blog article body (BlogPost.jsx) ----------
+ * Serif text, a comfortable measure (the column is 48rem: ~70 characters) and a little
+ * more line-height than sans text needs. The drop cap is the page's one flourish. */
+.prose {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: clamp(1.1rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.75;
+  & > * + * { margin-block-start: 1.25em; }
+  & p { text-wrap: pretty; overflow-wrap: break-word; }
+  & > p:first-of-type::first-letter {
+    float: inline-start;
+    font-size: 3.6em;
+    line-height: 0.8;
+    font-weight: 700;
+    padding-block-start: 0.08em;
+    padding-inline-end: 0.08em;
+    color: var(--ahc-rust);
+  }
+  & h2 { font-size: 1.6em; line-height: 1.2; font-weight: 600; margin-block-start: 2em; text-wrap: balance; }
+  & h3 { font-size: 1.3em; line-height: 1.25; font-weight: 600; margin-block-start: 1.6em; text-wrap: balance; }
+  & a { color: var(--ahc-rust); text-decoration: underline; text-underline-offset: 0.2em; }
+  & strong { font-weight: 700; }
+  & ul { list-style: disc; padding-inline-start: 1.4em; }
+  & ol { list-style: decimal; padding-inline-start: 1.4em; }
+  & li + li { margin-block-start: 0.4em; }
+  & blockquote { border-inline-start: 4px solid var(--ahc-rust); padding-inline-start: 1em; font-style: italic; font-size: 1.15em; }
+  & figure { margin-block: 2em; }
+  & figure img { inline-size: 100%; block-size: auto; border-radius: 1rem; }
+  & figcaption { font-family: "Poppins", ui-sans-serif, system-ui, sans-serif; font-size: 0.8em; margin-block-start: 0.6em; color: color-mix(in oklab, var(--ahc-ink) 70%, transparent); }
+}
+
+/* ---------- Tech Hub (TechHub.jsx) ----------
+ * A news-magazine front page: white paper, black type and rules, photography first,
+ * and one signal yellow kept for the few things that matter (the masthead, the lead
+ * story, the call to action). It keeps the same look in light and dark mode. */
+.th {
+  --th-signal: #f5c400;
+  --th-mist: #efefeb;
+  --th-rule: #dedede;
+  --th-quiet: #3a3a3a;
+  color-scheme: light;
+  background: #fff;
+  color: #000;
+  min-block-size: 100dvh;
+}
+.th-wrap { max-inline-size: 76rem; margin-inline: auto; padding-inline: 1rem; }
+@media (min-width: 640px) { .th-wrap { padding-inline: 1.5rem; } }
+
+/* AHC in square blocks */
+.th-blocks {
+  display: inline-flex;
+  gap: 0.18em;
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+  & > span { display: grid; place-items: center; inline-size: 1.7em; block-size: 1.7em; background: #000; color: #fff; }
+}
+.th-blocks--inverse > span { background: #fff; color: #000; }
+.th-blocks--small { font-size: 0.8rem; }
+
+.th-masthead { background: #000; color: #fff; }
+.th-masthead__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem; }
+.th-masthead__brand { display: inline-flex; align-items: center; gap: 0.85rem; text-decoration: none; }
+.th-masthead__name {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.1;
+  border-block-end: 4px solid var(--th-signal);
+}
+.th-masthead__back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; text-decoration: none; &:hover { text-decoration: underline; } }
+.th-sections {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-block-start: 1px solid rgb(255 255 255 / 0.2);
+  & a {
+    padding-block: 0.7rem 0.55rem;
+    font-size: 0.925rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    border-block-end: 3px solid transparent;
+    &:hover, &.active { border-block-end-color: var(--th-signal); }
+  }
+}
+
+.th-body { display: grid; gap: 2rem; padding-block: 2rem 4rem; }
+@media (min-width: 1100px) { .th-body { grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem; } }
+.th-main:focus-visible { outline: none; }
+
+/* Side panel: disclosure on small screens, sticky column on wide ones */
+.th-aside__fixed { display: none; }
+.th-aside__toggle {
+  background: var(--th-mist);
+  & > summary { padding: 0.85rem 1rem; font-weight: 600; cursor: pointer; }
+  & .th-panel { padding: 0 1rem 1rem; }
+}
+@media (min-width: 1100px) {
+  .th-aside__toggle { display: none; }
+  .th-aside__fixed { display: block; position: sticky; inset-block-start: 1.5rem; }
+}
+.th-panel__title { font-family: "Poppins", ui-sans-serif, system-ui, sans-serif; font-size: 1rem; font-weight: 700; border-block-start: 4px solid #000; padding-block-start: 0.6rem; margin-block-end: 0.25rem; }
+.th-panel__link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.65rem;
+  border-block-end: 1px solid var(--th-rule);
+  font-weight: 500;
+  text-decoration: none;
+  & > svg { flex-shrink: 0; }
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  &.active { font-weight: 700; box-shadow: inset 4px 0 var(--th-signal); padding-inline-start: 0.75rem; }
+}
+.th-panel__cta {
+  margin-block-start: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  background: var(--th-signal);
+  font-weight: 700;
+  text-decoration: none;
+  &:hover { background: #ffd83d; }
+}
+
+/* Front page */
+.th-front__title {
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 650;
+  font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.th-front__standfirst { margin-block-start: 1rem; max-inline-size: 60ch; font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem); line-height: 1.55; color: var(--th-quiet); text-wrap: pretty; }
+.th-front__grid { margin-block-start: 2.25rem; display: grid; gap: 1.75rem; }
+@media (min-width: 900px) { .th-front__grid { grid-template-columns: 2fr 1fr; } }
+.th-front__side { display: grid; gap: 1.75rem; align-content: start; }
+
+.th-story {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  border-block-start: 4px solid #000;
+  padding-block-start: 0.75rem;
+  & .th-story__title { font-family: "Fraunces Variable", Georgia, serif; font-size: 1.3rem; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+  & p { color: var(--th-quiet); line-height: 1.5; }
+  &:hover .th-story__link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+}
+.th-story--lead { border-block-start-color: var(--th-signal); & .th-story__title { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.6rem); } & p { font-size: 1.1rem; } }
+.th-story__img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.th-story__link { text-decoration: none; &::after { content: ""; position: absolute; inset: 0; } }
+
+.th-section { margin-block-start: 3.5rem; }
+.th-section__title { font-family: "Poppins", ui-sans-serif, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; border-block-start: 4px solid #000; padding-block-start: 0.6rem; margin-block-end: 1.25rem; }
+.th-grid { display: grid; gap: 1.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.th-headlines li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.9rem;
+  border-block-end: 1px solid var(--th-rule);
+  & a { font-family: "Fraunces Variable", Georgia, serif; font-size: 1.2rem; font-weight: 600; text-decoration: none; &:hover { text-decoration: underline; } }
+  & time { color: var(--th-quiet); font-size: 0.875rem; white-space: nowrap; }
+}
+
+.th-band {
+  margin-block-start: 4rem;
+  padding: 2.25rem clamp(1.25rem, 4vw, 2.75rem);
+  background: #000;
+  color: #fff;
+  border-block-start: 6px solid var(--th-signal);
+  & h2 { font-family: "Fraunces Variable", Georgia, serif; font-weight: 600; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); line-height: 1.1; max-inline-size: 24ch; text-wrap: balance; }
+  & p { margin-block-start: 0.75rem; color: #dcdcdc; }
+}
+.th-band__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 1.5rem; }
+.th-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 48px;
+  padding: 0.75rem 1.25rem;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+.th-button--yellow { background: var(--th-signal); }
+.th-button--outline { background: transparent; box-shadow: inset 0 0 0 2px #000; }
+
+/* Service page */
+.th-kicker { display: flex; align-items: center; gap: 0.5rem; margin-block-end: 0.75rem; font-weight: 600; }
+.th-service__figure { margin-block-start: 2rem; }
+.th-service__img { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.th-service__figure figcaption { margin-block-start: 0.6rem; padding-inline-start: 0.6rem; border-inline-start: 4px solid var(--th-signal); font-size: 0.875rem; color: var(--th-quiet); }
+.th-service__cols { margin-block-start: 2.5rem; display: grid; gap: 2.5rem; }
+@media (min-width: 800px) { .th-service__cols { grid-template-columns: 1fr 1fr; } }
+.th-checks li {
+  display: flex;
+  gap: 0.6rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--th-rule);
+  & svg { flex-shrink: 0; margin-block-start: 0.3rem; }
+}
+.th-service__for { font-size: 1.15rem; line-height: 1.6; }
+
+.th-footer { background: #000; color: #d4d4d4; }
+.th-footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding-block: 1.75rem;
+  font-size: 0.875rem;
+  & a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+}

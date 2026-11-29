@@ -6,6 +6,34 @@ import { PendingBadge, Photo, canShow } from "../components/media";
 import { KEEP_WATERMARK } from "../lib/media";
 import { ContactForm } from "../components/forms";
 import { CATEGORIES, SITE, whatsappLink } from "../lib/site";
+import { TEAM } from "../lib/team";
+
+/** "Our team": one card per person in lib/team.js. Unfilled entries are clearly marked. */
+function TeamGrid() {
+  return (
+    <ul className="tw:grid tw:gap-5 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+      {TEAM.map((p) => (
+        <li key={p.role} data-reveal className="tw:flex tw:flex-col tw:rounded-3xl tw:bg-surface tw:p-6 tw:ring-1 tw:ring-ink/10">
+          <div className="tw:flex tw:items-center tw:gap-4">
+            {p.photo ? (
+              <Photo name={p.photo} sizes="4.5rem" position="center 25%" alt="" className="tw:shrink-0" imgClassName="tw:h-18 tw:w-18 tw:rounded-full tw:object-cover" />
+            ) : (
+              <span aria-hidden="true" className="tw:flex tw:h-18 tw:w-18 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-sage-200 tw:font-display tw:text-2xl tw:font-semibold tw:text-sage-900">
+                {p.role.split(/\s+/).filter((w) => /^\p{Lu}/u.test(w)).slice(0, 2).map((w) => w[0]).join("")}
+              </span>
+            )}
+            <div>
+              <h3 className="tw:text-xl tw:font-semibold tw:leading-snug">{p.name ?? <span className="tw:text-ink/70">Name to come</span>}</h3>
+              <p className="tw:text-sm tw:font-semibold tw:text-rust">{p.role}</p>
+            </div>
+          </div>
+          <p className="tw:mt-4 tw:text-sm tw:leading-relaxed tw:text-ink/80">{p.bio}</p>
+          {!p.name && <p className="tw:mt-auto tw:pt-4 tw:text-xs tw:text-ink/70">Profile coming soon</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /* "A global community" mosaic: 3 columns on desktop, 2 on tablet, 1 on mobile. Tiles are 3:2
    like the photos, so nothing is cropped; the larger tile spans two rows (and two columns). */
@@ -102,7 +130,14 @@ export function About() {
       <GlobalCommunity />
 
       <Container className="tw:py-16">
-        <SectionTitle eyebrow="Our team" title="The people behind AHC" />
+        <section id="team" aria-labelledby="team-title" className="tw:mb-16 tw:scroll-mt-28">
+          <div data-reveal className="tw:mb-10">
+            <Eyebrow>Our team</Eyebrow>
+            <h2 id="team-title" className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">The people behind AHC</h2>
+            <p className="tw:mt-3 tw:max-w-2xl tw:text-ink/70">The tutors, trainers and organisers who run AHC's classes, the Tech Hub and our community work.</p>
+          </div>
+          <TeamGrid />
+        </section>
         <div className="tw:mb-16 tw:grid tw:gap-5 tw:md:grid-cols-2">
           <Photo name="community-02-team-laughing" sizes="(min-width: 768px) 36rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />
           <Photo name="director-03-arms-crossed-portrait" sizes="(min-width: 768px) 36rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-3xl" />

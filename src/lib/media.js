@@ -27,6 +27,21 @@ export const MEDIA = Object.fromEntries(
     .map((m) => [key(m.file), { alt: m.alt, width: m.width, height: m.height, webp: BASE + m.file, srcset: srcset(BASE + m.file, m.width), jpg: BASE + m.fallback }]),
 );
 
+/** Gallery sections, by the folder each photo sits in. */
+const GALLERY_SECTIONS = {
+  "01-hero": "In class",
+  "04-tuition-and-digital-skills": "In class",
+  "02-director-portraits": "Our Director",
+  "03-director-in-action": "In the community",
+  "05-community-programs": "In the community",
+  "06-milestones-and-partners": "Milestones & friends",
+  "07-international-partners-and-visitors": "Milestones & friends",
+};
+export const GALLERY = manifest
+  .filter((m) => m.fallback && GALLERY_SECTIONS[m.file.split("/")[0]])
+  .map((m) => ({ name: key(m.file), section: GALLERY_SECTIONS[m.file.split("/")[0]] }));
+export const GALLERY_SECTION_NAMES = [...new Set(GALLERY.map((g) => g.section))];
+
 const video = manifest.find((m) => m.file.endsWith(".mp4"));
 export const TESTIMONIAL_VIDEO = { src: BASE + video.file, poster: BASE + video.poster, width: video.width, height: video.height, label: video.alt };
 

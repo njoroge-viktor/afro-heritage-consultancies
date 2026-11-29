@@ -20,15 +20,31 @@ import Events from "./pages/Events";
 import Papers from "./pages/Papers";
 import Enroll from "./pages/Enroll";
 import { About, Contact, NotFound } from "./pages/InfoPages";
+import { AuthProvider } from "./lib/auth";
 
-// Staff-only: downloaded when someone opens /admin, not with every visitor's first page.
+// Downloaded only when opened, not with every visitor's first page (Layout shows a
+// loading message meanwhile): the blog, gallery, sign-in, account and staff pages,
+// and the Tech Hub section with its own layout.
+const Blog = lazy(() => import("./pages/Blog"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Login = lazy(() => import("./pages/Login"));
+const Account = lazy(() => import("./pages/Account"));
 const Admin = lazy(() => import("./pages/Admin"));
+const TechHubLayout = lazy(() => import("./pages/TechHub").then((m) => ({ default: m.TechHubLayout })));
+const TechHubHome = lazy(() => import("./pages/TechHub").then((m) => ({ default: m.TechHubHome })));
+const TechHubService = lazy(() => import("./pages/TechHub").then((m) => ({ default: m.TechHubService })));
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
+      <AuthProvider>
       <ToastProvider>
         <Routes>
+          <Route path="tech-hub" element={<Suspense fallback={<Loading />}><TechHubLayout /></Suspense>}>
+            <Route index element={<TechHubHome />} />
+            <Route path=":service" element={<TechHubService />} />
+          </Route>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="programs" element={<Programs />} />
@@ -38,11 +54,17 @@ createRoot(document.getElementById("root")).render(
             <Route path="enroll" element={<Enroll />} />
             <Route path="about" element={<About />} />
             <Route path="contact" element={<Contact />} />
-            <Route path="admin" element={<Suspense fallback={<Loading />}><Admin /></Suspense>} />
+            <Route path="blog" element={<Blog />} />
+            <Route path="blog/:slug" element={<BlogPost />} />
+            <Route path="gallery" element={<Gallery />} />
+            <Route path="login" element={<Login />} />
+            <Route path="account" element={<Account />} />
+            <Route path="admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </ToastProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 );

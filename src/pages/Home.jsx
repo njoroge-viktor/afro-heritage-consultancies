@@ -9,6 +9,8 @@ import { ButtonLink, Container, Eyebrow, SectionTitle, cx, useTitle } from "../c
 import { EventCard, ProgramCard } from "../components/cards";
 import { Photo, TestimonialVideo } from "../components/media";
 import { LogoSystem, SpaceBackdrop } from "../components/SpaceScene";
+import { AhcBlocks } from "../components/AhcBlocks";
+import { GALLERY } from "../lib/media";
 import { seatsLeft, useResource } from "../lib/api";
 import { CATEGORIES, SITE, todayISO, whatsappLink } from "../lib/site";
 
@@ -379,6 +381,40 @@ export default function Home() {
             {(events.data ?? []).map((e) => <EventCard key={e.id} event={e} />)}
             {events.data?.length === 0 && <p className="tw:text-ink/70">New events are coming soon — follow us on WhatsApp for updates.</p>}
           </div>
+        </Container>
+      </section>
+
+      {/* Tech Hub: the way into the Tech Hub's own pages */}
+      <section aria-labelledby="home-techhub" className="tw:py-16">
+        <Container>
+          <div data-reveal className="tw:grid tw:items-center tw:gap-8 tw:overflow-hidden tw:bg-black tw:p-7 tw:text-white tw:sm:p-10 tw:lg:grid-cols-[1.2fr_1fr] tw:lg:p-12">
+            <div>
+              <AhcBlocks inverse />
+              <h2 id="home-techhub" className="tw:mt-6 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">The AHC Tech Hub</h2>
+              <p className="tw:mt-3 tw:max-w-lg tw:text-white/85">Websites, design, marketing, photography, coding classes, IT support and printing, all at Kony House.</p>
+              <Link to="/tech-hub" className="tw:mt-7 tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:bg-[#f5c400] tw:px-5 tw:font-bold tw:text-black tw:hover:underline">Explore the Tech Hub <IcArrowRight className="nudge" /></Link>
+            </div>
+            <Photo name="digital-skills-04-video-presenting" sizes="(min-width: 1024px) 30rem, 100vw" imgClassName="tw:aspect-[3/2] tw:w-full tw:object-cover" />
+          </div>
+        </Container>
+      </section>
+
+      {/* Gallery strip */}
+      <section aria-labelledby="home-gallery" className="tw:pb-20">
+        <Container>
+          <div className="tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-4">
+            <SectionTitle eyebrow="Gallery" title="Moments from AHC" />
+            <ButtonLink to="/gallery" variant="outline" className="tw:mb-10">See the gallery <IcArrowRight className="nudge" /></ButtonLink>
+          </div>
+          <ul className="tw:grid tw:grid-cols-2 tw:gap-3 tw:md:grid-cols-3">
+            {["tuition-02-two-learners-smiling", "director-action-03-handing-out-books", "intl-05-academic-procession-scholars", "community-02-team-laughing", "hero-03-smiling-student", "intl-01-volunteer-visit-national-museum"]
+              .filter((n) => GALLERY.some((g) => g.name === n))
+              .map((n) => (
+                <li key={n} className="tw:overflow-hidden tw:rounded-2xl">
+                  <Photo name={n} sizes="(min-width: 768px) 23rem, 50vw" imgClassName="tw:aspect-[3/2] tw:w-full tw:object-cover" />
+                </li>
+              ))}
+          </ul>
         </Container>
       </section>
 

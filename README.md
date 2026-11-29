@@ -23,10 +23,48 @@
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # static site in dist/
-npm run preview    # serve the production build locally
+cp .env.example .env   # then fill in AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run dev        # http://localhost:5173 — also runs the Netlify Functions and Blobs locally
+npm run build      # static site in dist/ (Netlify builds the functions itself)
+npm run preview    # serve the production build locally (no functions)
 ```
+
+## Accounts, blog and the Tech Hub
+
+> **Reminder: the sign-in is a stand-in.** Members, the admin account and blog posts are
+> stored in **Netlify Blobs** and the sign-in is our own email + password code
+> (`netlify/lib/server.mts`), **not** Netlify Identity. It's deliberately easy to replace
+> later (Netlify DB, Supabase, passkeys or a hosted sign-in provider) when AHC decides.
+> It has no email verification or self-service password reset yet: the Log in page tells
+> people to ask on WhatsApp, and the admin can remove an account under Admin → Members.
+
+- **Set these in Netlify** (Site configuration → Environment variables, scope must include
+  *Functions*), then redeploy:
+  - `AUTH_SECRET`: 32+ random characters (e.g. `openssl rand -base64 48`). Without it, sign-in
+    shows "isn't set up yet" and everyone browses signed out.
+  - `ADMIN_EMAIL` and `ADMIN_PASSWORD` (10+ characters): the first sign-in with these creates
+    the admin account. After that the stored password is used, so changing `ADMIN_PASSWORD`
+    later has no effect.
+- **API** (`netlify/functions/`): `/api/auth/signup|login|logout` (rate-limited), `/api/me`,
+  `/api/members` (admin), `/api/posts`, `/api/blog-images`. Sessions are HttpOnly
+  `__Host-` cookies; changes must come from the site itself (Fetch Metadata / Origin check).
+  Passwords are hashed with scrypt.
+- **Data stores**: Blobs stores are shared by every deploy, so deploy previews, branch deploys
+  and `npm run dev` use their own copies (`users-deploy-preview`, `posts-dev`, …) and never
+  touch the live data. Browse the live data in Netlify under *Data & Storage → Blobs*.
+- **Blog** (`/blog`, `/blog/:slug`): the admin writes posts under Admin → Blog posts, with a
+  cover photo and photos in the story. Photos are shrunk to WebP in the browser before upload.
+  Posts use a little Markdown and are rendered as React elements (no HTML injection).
+- **Tech Hub** (`/tech-hub`, `/tech-hub/:service`): its own editorial layout (`TechHub.jsx`,
+  `.th-*` styles in `index.css`). Services are listed in `src/lib/techhub.js`.
+- **Gallery** (`/gallery`): every photo in the manifest, by section (`GALLERY_SECTIONS` in
+  `src/lib/media.js`), with a full-size viewer.
+- **Our team** (About → `#team`): `src/lib/team.js`. Entries without a name show as
+  placeholders: fill in names, bios and photos there.
+- Programs, events, enrollment requests and messages still work as before (db.json plus the
+  admin's own browser, see `src/lib/api.js`).
+- `npm audit` lists moderate issues in the Netlify local-dev tools only;
+  `npm audit --omit=dev` (what ships) is clean.
 
 ## Pages
 
@@ -40,7 +78,11 @@ npm run preview    # serve the production build locally
 | `/enroll` | Enrollment request (`?program=<slug>` or `?event=<id>` preselects) |
 | `/contact` | Contact form, WhatsApp, phone, map |
 | `/about` | About AHC + privacy note |
-| `/admin` | Staff dashboard (passcode) |
+| `/blog`, `/blog/:slug` | The AHC Journal (blog) |
+| `/gallery` | Photo gallery |
+| `/tech-hub`, `/tech-hub/:service` | Tech Hub front page and service pages |
+| `/login`, `/account` | Sign in / become a member; member account |
+| `/admin` | Staff dashboard (admin sign-in) |
 
 ## How data works (no backend)
 
@@ -79,20 +121,22 @@ Don't add published textbooks (KLB, Cambridge/Hodder and similar) or KNEC tables
 
 ## Admin
 
-Open `/admin` (also linked as "Staff login" in the footer). The default passcode is `ahc-admin`. To change it, set `VITE_ADMIN_PASSCODE` in a `.env` file (see `.env.example`) or in Netlify's environment variables, then rebuild.
+Sign in at `/login` with the admin account (`ADMIN_EMAIL` / `ADMIN_PASSWORD`, see "Accounts, blog and the Tech Hub" above); the footer's "Admin login" link goes there too. Member accounts can't open the dashboard.
 
 The dashboard has:
 
+- **Blog posts:** write, preview, publish, edit and delete posts, with photos. Published posts appear on `/blog` and the Tech Hub for everyone straight away.
+- **Members:** everyone who has signed up; remove an account if needed.
 - **Stats** that track the MVP success measures: requests in the last 8 weeks against the goal of 30, new requests, requests overdue (more than 24 h without a reply) and average first-response time. They count the requests logged in that browser.
 - **Enrollment requests:** log WhatsApp/phone requests; filter, search, move each one *new → contacted → enrolled*, add notes, call or WhatsApp in one click, delete, export to CSV. Marking a request *enrolled* reduces that program's seats left (in that browser; export db.json to publish it).
 - **Messages**, and **Programs and Events** (add, edit, hide/show, delete).
 - **Export / Import db.json** and **Discard local changes.**
 
-> ⚠️ The passcode only hides the dashboard; it is checked in the browser and is visible in the built JavaScript. That's acceptable here because there's no server holding private data: anything staff record stays in their own browser. Don't put private learner details into `public/db.json`, because everyone can read that file.
+> ⚠️ Blog posts and members are checked on the server. Enrollment requests, messages, programs and events are still kept in the staff member's own browser on top of `public/db.json`. Don't put private learner details into `public/db.json`, because everyone can read that file.
 
 ## Deploying (Netlify)
 
-Connect the repo in Netlify. `netlify.toml` builds with `npm run build` and publishes `dist/`. `public/_redirects` sends every route to the React app, while static files like `/db.json` are still served directly. No environment variables are required (optionally set `VITE_ADMIN_PASSCODE`).
+Connect the repo in Netlify. `netlify.toml` builds with `npm run build` and publishes `dist/`. `public/_redirects` sends every route to the React app, while static files like `/db.json` are still served directly. Netlify also builds and deploys the functions in `netlify/functions/`. Set `AUTH_SECRET`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` (see "Accounts, blog and the Tech Hub") before relying on sign-in.
 
 When you're ready to receive requests directly instead of over WhatsApp (for example with Netlify Forms, Netlify Functions + Blobs, or a hosted database), only `src/lib/api.js` and the two forms need to change.
 

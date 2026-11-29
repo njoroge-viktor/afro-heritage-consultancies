@@ -65,6 +65,22 @@ const ICONS = {
   IcMoon: "bi:moon-stars",
   IcQuote: "bi:quote",
   IcWhatsapp: "fa-brands:whatsapp",
+  IcUser: "bi:person-circle",
+  IcLogIn: "bi:box-arrow-in-right",
+  IcImage: "bi:image",
+  IcImages: "bi:images",
+  IcEye: "bi:eye",
+  IcEyeOff: "bi:eye-slash",
+  IcNewspaper: "bi:newspaper",
+  IcLaptop: "bi:laptop",
+  IcPalette: "bi:palette",
+  IcMegaphone: "bi:megaphone",
+  IcCode: "bi:code-slash",
+  IcTools: "bi:tools",
+  IcPrinter: "bi:printer",
+  IcCamera: "bi:camera",
+  IcUpload: "bi:upload",
+  IcArrowUpRight: "bi:arrow-up-right",
 };
 
 function source(spec) {

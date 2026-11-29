@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import netlify from "@netlify/vite-plugin";
 
 /**
  * Writes dist/_headers (Netlify) with the site's Content-Security-Policy. Scripts may
@@ -60,13 +61,22 @@ function htmlHead() {
   };
 }
 
-// Static site: all data is read from public/db.json — no backend or proxy needed.
-export default defineConfig({
-  plugins: [react(), tailwindcss(), htmlHead(), cspHeaders()],
+// Programs and events are read from public/db.json; accounts and blog posts go through the
+// Netlify Functions in netlify/functions/. The Netlify plugin runs those functions (and Blobs)
+// on the local dev server, so `npm run dev` works without the Netlify CLI.
+export default defineConfig(({ command, mode }) => {
+  // Dev server only: give the functions the values in .env (AUTH_SECRET, ADMIN_EMAIL…),
+  // as Netlify does in production. Builds never read them.
+  if (command === "serve") Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
+  return config;
+});
+
+const config = {
+  plugins: [react(), tailwindcss(), netlify({ edgeFunctions: { enabled: false }, headers: { enabled: false }, staticFiles: { enabled: false } }), htmlHead(), cspHeaders()], // dev only: no Edge Functions here, and Vite (not the built dist/ with its CSP) serves the pages
   css: {
     preprocessorOptions: {
       // Bootstrap 5.3's SCSS still uses @import; silence Sass deprecation noise.
       scss: { quietDeps: true, silenceDeprecations: ["import", "global-builtin", "color-functions", "if-function"] },
     },
   },
-});
+};
