@@ -16,7 +16,7 @@ export default function Events() {
 
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" eyebrow="What's on" title="Events & intakes" subtitle="Hikes, photo walks, workshops and holiday tuition intakes. Reserve a spot and we'll confirm by phone or WhatsApp." />
+      <SectionTitle as="h1" title="Events & intakes" subtitle="Hikes, photo walks, workshops and holiday tuition intakes. Reserve a spot and we'll confirm by phone or WhatsApp." />
       <div role="group" aria-label="Event type" className="tw:mb-8 tw:flex tw:flex-wrap tw:gap-2">
         {[["all", "All"], ...Object.entries(EVENT_TYPES)].map(([k, l]) => (
           <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)}
@@ -43,7 +43,7 @@ export default function Events() {
             <aside className="tw:space-y-4">
               <h2 className="tw:text-lg tw:font-semibold">Event flyers</h2>
               {flyers.map((e) => (
-                <a key={e.id} href={e.flyer} target="_blank" rel="noreferrer" data-reveal="right" className="zoom lift tw:block tw:overflow-hidden tw:rounded-2xl tw:ring-1 tw:ring-ink/10 tw:transition tw:hover:shadow-lg">
+                <a key={e.id} href={e.flyer} target="_blank" rel="noreferrer" className="tw:block tw:overflow-hidden tw:rounded-2xl tw:ring-1 tw:ring-ink/10 tw:transition tw:hover:shadow-lg">
                   <img src={e.flyer} alt={`Flyer: ${e.title} (opens in a new tab)`} loading="lazy" decoding="async" width="900" height="1273" className="tw:w-full" />
                 </a>
               ))}

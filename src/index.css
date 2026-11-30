@@ -80,9 +80,6 @@
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
 
-  --animate-marquee: marquee 38s linear infinite;
-  /* Two gentle bobs, then still: decorative motion stays under 5 seconds (WCAG 2.2.2). */
-  --animate-float: float 2.4s ease-in-out 2;
 }
 
 /* Bootstrap components read these, so they follow the site theme too */
@@ -123,7 +120,13 @@ body {
 h1, h2, h3 {
   font-family: "Fraunces Variable", Georgia, serif;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
+
+/* Heading scale: page titles (display-1) and section titles (display-2). Fluid between a
+   phone and a laptop; each maximum stays within 2.5x its minimum so text still zooms to 200%. */
+.display-1 { font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem); line-height: 1.04; font-weight: 600; letter-spacing: -0.02em; }
+.display-2 { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); line-height: 1.08; font-weight: 600; letter-spacing: -0.015em; }
 
 :focus-visible {
   outline: 3px solid var(--ahc-rust);
@@ -148,47 +151,26 @@ h1, h2, h3 {
   background-size: 18px 18px;
 }
 
-/* ---------- Hover effects ----------
- * Movement (lifts, slides, tilts, zooms, entrances) runs only for visitors who
- * haven't asked for reduced motion; colour and shadow changes stay for everyone.
- * Tailwind classes in the components follow the same rule with tw:motion-safe:.
- */
-.lift {
-  transition: box-shadow 0.35s ease, border-color 0.35s ease;
-  &:hover { box-shadow: 0 22px 45px -18px rgb(98 102 49 / 0.45); }
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-    &:hover { transform: translateY(-6px); }
-  }
+/* ---------- Motion ----------
+ * One deliberate moment per page: the page header's entrance. Everything else holds
+ * still; hover feedback is colour and underline, not movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .enter-left { animation: slide-in-left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .enter-right { animation: slide-in-right 0.9s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* arrow / icon that slides when its parent is hovered */
-  .nudge { transition: transform 0.3s ease; }
-  .lift:hover .nudge,
-  a:hover > .nudge,
-  button:hover > .nudge { transform: translateX(5px); }
-
-  /* icon bubble that tilts and pops on hover */
-  .icon-pop { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .lift:hover .icon-pop,
-  a:hover .icon-pop { transform: rotate(-8deg) scale(1.12); }
-
-  /* image zoom inside a clipped frame */
-  .zoom img { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .zoom:hover img { transform: scale(1.06); }
-
-  /* footer-style links that slide right */
-  .slide-right:hover { transform: translateX(6px); }
-
-  /* light sweep across buttons */
-  .shine::after { transition: left 0.6s ease; }
-  .shine:hover::after { left: 120%; }
+/* ---------- Cards ----------
+ * One link per card, on its title, stretched over the whole card. Hover and keyboard
+ * focus are shown on the card (title underline, focus ring around the card). */
+.card {
+  position: relative;
+  & :is(a, button):not(.card-link) { position: relative; z-index: 1; }
+  &:has(.card-link:hover) .card-link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  &:has(.card-link:focus-visible) { outline: 3px solid var(--ahc-rust); outline-offset: 6px; border-radius: 1rem; }
 }
-.zoom { overflow: hidden; }
-.slide-right { display: inline-block; transition: color 0.25s ease; }
-@media (prefers-reduced-motion: no-preference) {
-  .slide-right { transition: transform 0.25s ease, color 0.25s ease; }
+.card-link {
+  &::after { content: ""; position: absolute; inset: 0; }
+  &:focus-visible { outline: none; }
 }
 
 /* underline that slides in from the left (appears without the slide under reduced motion) */
@@ -204,43 +186,9 @@ h1, h2, h3 {
 .link-slide:hover,
 .link-slide.active { background-size: 100% 2px; }
 
-.shine { position: relative; overflow: hidden; isolation: isolate; }
-.shine::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -60%;
-  width: 45%;
-  transform: skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
-  z-index: -1;
-}
-
-/* ---------- Slide-in on scroll ----------
- * Hidden-until-revealed only applies with motion allowed, so content is never
- * left invisible (Layout.jsx adds .is-visible as elements scroll into view). */
-@media (prefers-reduced-motion: no-preference) {
-  [data-reveal] {
-    opacity: 0;
-    transform: translate3d(0, 36px, 0);
-    transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  [data-reveal="left"] { transform: translate3d(-56px, 0, 0); }
-  [data-reveal="right"] { transform: translate3d(56px, 0, 0); }
-  [data-reveal="zoom"] { transform: scale(0.92); }
-  [data-reveal].is-visible { opacity: 1; transform: none; }
-
-  /* entrance for page headers on load */
-  .enter-left { animation: slide-in-left 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .enter-right { animation: slide-in-right 0.9s 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-}
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
 @keyframes slide-in-right { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 
-@keyframes marquee { to { transform: translateX(-50%); } }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-/* Program ticker: pauses on hover, on focus inside it, and with its pause button. */
-.marquee-pause:is(:hover, :focus-within, .is-paused) .tw\:motion-safe\:animate-marquee { animation-play-state: paused; }
 
 /* Loading spinner: slower, not stopped, when reduced motion is requested. */
 @keyframes spin { to { transform: rotate(360deg); } }

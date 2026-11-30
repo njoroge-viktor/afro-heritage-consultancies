@@ -40,8 +40,7 @@ function Lightbox({ items, index, onIndex, onClose }) {
   const ctl = "tw:flex tw:h-12 tw:w-12 tw:items-center tw:justify-center tw:rounded-full tw:bg-white/10 tw:text-2xl tw:text-white tw:hover:bg-white/25";
   return (
     <dialog ref={ref} aria-label="Photo viewer"
-      className="tw:m-0 tw:h-dvh tw:max-h-none tw:w-full tw:max-w-none tw:bg-black/95 tw:p-0 tw:text-white tw:backdrop:bg-black/80"
-      onClick={(e) => e.target === e.currentTarget && onClose()}>
+      className="tw:m-0 tw:h-dvh tw:max-h-none tw:w-full tw:max-w-none tw:bg-black/95 tw:p-0 tw:text-white tw:backdrop:bg-black/80">
       <div className="tw:grid tw:h-full tw:grid-rows-[auto_1fr_auto] tw:gap-3 tw:p-3 tw:sm:p-6">
         <div className="tw:flex tw:items-center tw:justify-between tw:gap-4">
           <p className="tw:text-sm tw:text-white/80" aria-live="polite">{index + 1} of {items.length}</p>
@@ -70,7 +69,7 @@ export default function Gallery() {
   const items = section === "All" ? GALLERY : GALLERY.filter((g) => g.section === section);
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" eyebrow="Gallery" title="Life at AHC in pictures" subtitle="Classes, community visits, milestones and friends from around the world. Select a photo to see it full size." />
+      <SectionTitle as="h1" title="Life at AHC in pictures" subtitle="Classes, community visits, milestones and friends from around the world. Select a photo to see it full size." />
       <div role="group" aria-label="Show photos from" className="tw:mb-8 tw:flex tw:flex-wrap tw:gap-2">
         {["All", ...GALLERY_SECTION_NAMES].map((s) => (
           <button key={s} type="button" aria-pressed={section === s} onClick={() => setSection(s)}
@@ -84,7 +83,7 @@ export default function Gallery() {
         {items.map((g, i) => (
           <li key={g.name} className="tw:mb-4 tw:break-inside-avoid">
             <button type="button" onClick={() => setOpen(i)} aria-label={`View full size: ${MEDIA[g.name].alt}`}
-              className="zoom tw:block tw:w-full tw:overflow-hidden tw:rounded-2xl tw:bg-sage-200">
+              className="tw:block tw:w-full tw:overflow-hidden tw:rounded-2xl tw:bg-sage-200">
               <Photo name={g.name} sizes="(min-width: 1024px) 23rem, (min-width: 640px) 50vw, 100vw" imgClassName="tw:h-auto tw:w-full" alt="" />
             </button>
           </li>

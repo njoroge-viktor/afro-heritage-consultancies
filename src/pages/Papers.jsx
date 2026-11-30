@@ -104,7 +104,7 @@ export default function Papers() {
 
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" eyebrow="Free downloads" title="Past papers & revision" subtitle="Exam papers, topical questions, marking schemes and revision notes for 8-4-4 Mathematics and Physics. Free to download, no sign-up needed." />
+      <SectionTitle as="h1" title="Past papers & revision" subtitle="Exam papers, topical questions, marking schemes and revision notes for 8-4-4 Mathematics and Physics. Free to download, no sign-up needed." />
 
       <search aria-label="Find past papers">
       <div className="tw:mb-4 tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-[1fr_200px_200px]">

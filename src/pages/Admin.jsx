@@ -150,7 +150,7 @@ function LogRequest({ programs, events, onDone }) {
 function Stat({ icon: I, label, value, sub, tone = "" }) {
   return (
     <div className={cx("tw:rounded-3xl tw:bg-surface tw:p-5 tw:ring-1 tw:ring-ink/10", tone)}>
-      <p className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/70"><I className="tw:h-4 tw:w-4" />{label}</p>
+      <p className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:text-ink/70"><I className="tw:h-4 tw:w-4" />{label}</p>
       <p className="tw:mt-2 tw:font-display tw:text-3xl tw:font-semibold">{value}</p>
       {sub && <div className="tw:mt-1 tw:text-xs tw:text-ink/70">{sub}</div>}
     </div>
@@ -191,7 +191,7 @@ function Dashboard({ onLogout }) {
     <Container className="tw:py-10">
       <div className="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4">
         <div>
-          <p className="tw:text-xs tw:font-semibold tw:uppercase tw:tracking-[0.2em] tw:text-rust">Staff dashboard</p>
+          <p className="tw:text-xs tw:font-semibold tw:text-rust">Staff dashboard</p>
           <h1 className="tw:mt-1 tw:text-3xl tw:font-semibold">Afro Heritage admin</h1>
         </div>
         <div className="tw:flex tw:gap-2">
@@ -446,7 +446,7 @@ function ProgramsAdmin({ res, enrollments }) {
       <div className="tw:overflow-x-auto tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
         <table className="tw:w-full tw:min-w-[760px] tw:text-left tw:text-sm">
           <caption className="tw:sr-only">Programs</caption>
-          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Program</th><th scope="col" className="tw:p-4">Category</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4">Seats left</th><th scope="col" className="tw:p-4">Shown on website</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
+          <thead className="tw:bg-sage-100 tw:text-xs tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Program</th><th scope="col" className="tw:p-4">Category</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4">Seats left</th><th scope="col" className="tw:p-4">Shown on website</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
           <tbody className="tw:divide-y tw:divide-ink/10">
             {res.data.map((p) => (
               <tr key={p.id}>
@@ -538,7 +538,7 @@ function EventsAdmin({ res, programs }) {
       <div className="tw:overflow-x-auto tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
         <table className="tw:w-full tw:min-w-[720px] tw:text-left tw:text-sm">
           <caption className="tw:sr-only">Events</caption>
-          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Event</th><th scope="col" className="tw:p-4">Date</th><th scope="col" className="tw:p-4">Type</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
+          <thead className="tw:bg-sage-100 tw:text-xs tw:text-ink/70"><tr><th scope="col" className="tw:p-4">Event</th><th scope="col" className="tw:p-4">Date</th><th scope="col" className="tw:p-4">Type</th><th scope="col" className="tw:p-4">Fee</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr></thead>
           <tbody className="tw:divide-y tw:divide-ink/10">
             {res.data.map((ev) => (
               <tr key={ev.id}>

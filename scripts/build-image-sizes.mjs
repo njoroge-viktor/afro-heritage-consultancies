@@ -5,17 +5,16 @@
 // screens; the copies are only resized (same framing, so the watermark stays in place).
 //
 // Run after adding or replacing a photo:  npm run images
-// Existing copies newer than their original are skipped; pass --force to redo them all.
+// Existing copies newer than their original are skipped.
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 // Keep in step with SIZES in src/lib/media.js.
-export const SIZES = [480, 800, 1200];
+const SIZES = [480, 800, 1200];
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dir = `${root}public/images/site/`;
-const force = process.argv.includes("--force");
 const manifest = JSON.parse(readFileSync(`${dir}images-manifest.json`, "utf8"));
 
 let made = 0;
@@ -24,7 +23,7 @@ for (const photo of manifest.filter((m) => m.fallback && m.file.endsWith(".webp"
   const src = dir + photo.file;
   for (const w of SIZES.filter((size) => size < photo.width)) {
     const out = src.replace(/\.webp$/, `-${w}w.webp`);
-    if (!force && existsSync(out) && statSync(out).mtimeMs >= statSync(src).mtimeMs) {
+    if (existsSync(out) && statSync(out).mtimeMs >= statSync(src).mtimeMs) {
       skipped++;
       continue;
     }

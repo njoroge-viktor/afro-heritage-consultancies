@@ -40,7 +40,7 @@ const MAX_SIDE = 1600;
  * browser can't write WebP), then uploads it. Returns the image's URL.
  */
 export async function uploadImage(file) {
-  if (!/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/.test(file.type)) throw new Error("Choose a photo (JPEG, PNG or WebP).");
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Choose a photo (JPEG, PNG or WebP).");
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error("That image couldn't be opened. Try a JPEG or PNG.");
   });

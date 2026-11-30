@@ -31,7 +31,6 @@ const ICONS = {
   IcLightbulb: "bi:lightbulb",
   IcListChecks: "bi:list-check",
   IcLoaderCircle: "bi:arrow-repeat",
-  IcLock: "bi:lock",
   IcLogOut: "bi:box-arrow-right",
   IcMail: "bi:envelope",
   IcMailOpen: "bi:envelope-open",
@@ -68,7 +67,6 @@ const ICONS = {
   IcUser: "bi:person-circle",
   IcLogIn: "bi:box-arrow-in-right",
   IcImage: "bi:image",
-  IcImages: "bi:images",
   IcEye: "bi:eye",
   IcEyeOff: "bi:eye-slash",
   IcNewspaper: "bi:newspaper",
@@ -80,7 +78,6 @@ const ICONS = {
   IcPrinter: "bi:printer",
   IcCamera: "bi:camera",
   IcUpload: "bi:upload",
-  IcArrowUpRight: "bi:arrow-up-right",
 };
 
 function source(spec) {

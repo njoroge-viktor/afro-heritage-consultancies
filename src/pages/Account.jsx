@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { IcArrowRight, IcCalendarDays, IcLaptop, IcNewspaper } from "../components/icons";
+import { IcCalendarDays, IcLaptop, IcNewspaper } from "../components/icons";
 import { Button, Container, Field, btn, inputClass, useTitle, useToast } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { postDate } from "../lib/blog";
@@ -53,7 +53,7 @@ function AccountPage() {
               }}>Sign out</Button>
             </div>
           </form>
-          {user.role === "admin" && <Link to="/admin" className={btn("dark", "md", "tw:mt-6")}>Open the admin dashboard <IcArrowRight className="nudge" /></Link>}
+          {user.role === "admin" && <Link to="/admin" className={btn("dark", "md", "tw:mt-6")}>Open the admin dashboard</Link>}
         </section>
         <section aria-labelledby="member-links" className="tw:rounded-3xl tw:bg-sage-100 tw:p-6 tw:sm:p-8">
           <h2 id="member-links" className="tw:text-2xl tw:font-semibold">What's new at AHC</h2>
@@ -61,7 +61,7 @@ function AccountPage() {
             {links.map(([I, label, to]) => (
               <li key={to}>
                 <Link to={to} className="tw:flex tw:items-center tw:gap-4 tw:rounded-2xl tw:bg-surface tw:p-4 tw:font-semibold tw:ring-1 tw:ring-ink/10 tw:hover:ring-rust">
-                  <I className="tw:h-6 tw:w-6 tw:text-rust" /> {label} <IcArrowRight className="nudge tw:ml-auto" />
+                  <I className="tw:h-6 tw:w-6 tw:text-rust" /> {label}
                 </Link>
               </li>
             ))}

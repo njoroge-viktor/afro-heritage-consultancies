@@ -28,7 +28,7 @@ export interface User {
 }
 export type PublicUser = Omit<User, "passwordHash">;
 
-export const SESSION_COOKIE = "__Host-ahc_session";
+const SESSION_COOKIE = "__Host-ahc_session";
 const SESSION_DAYS = 14;
 
 export class HttpError extends Error {
@@ -96,7 +96,7 @@ const scrypt = (password: string, salt: Buffer) =>
     scryptCallback(password.normalize("NFKC"), salt, 64, { N: 16384, r: 8, p: 1 }, (err, key) => (err ? reject(err) : resolve(key))),
   );
 
-export async function hashPassword(password: string) {
+async function hashPassword(password: string) {
   const salt = randomBytes(16);
   return `scrypt$${salt.toString("base64")}$${(await scrypt(password, salt)).toString("base64")}`;
 }
@@ -185,7 +185,7 @@ export async function requireAdmin(context: Context) {
 /* ---------- users ---------- */
 
 export const publicUser = ({ passwordHash: _hash, ...user }: User): PublicUser => user;
-export const normalEmail = (email: string) => email.trim().toLowerCase();
+const normalEmail = (email: string) => email.trim().toLowerCase();
 
 export async function findUserByEmail(context: Context, email: string) {
   const users = store("users", context);

@@ -31,7 +31,7 @@ function UploadButton({ label, onUploaded, variant = "outline" }) {
       <Button variant={variant} size="sm" onClick={() => input.current.click()} disabled={busy}>
         {busy ? "Uploading photo…" : <><IcUpload /> {label}</>}
       </Button>
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/avif" onChange={pick} className="tw:hidden" aria-label={label} />
+      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="tw:hidden" aria-label={label} />
       <span className="tw:sr-only" role="status">{busy ? "Uploading photo" : ""}</span>
     </>
   );
@@ -182,11 +182,7 @@ export function BlogAdmin() {
       toast({ tone: "error", title: "Couldn't open that post", desc: err.message });
     }
   };
-  useEffect(() => {
-    if (editing === null) reload();
-  }, [editing, reload]);
-
-  if (editing) return <Editor initial={editing.slug ? editing : null} onDone={() => setEditing(null)} />;
+  if (editing) return <Editor initial={editing.slug ? editing : null} onDone={() => { setEditing(null); reload(); }} />;
   if (error) return <ErrorState onRetry={reload} />;
   if (!posts) return <Loading />;
   return (
@@ -259,7 +255,7 @@ export function MembersAdmin() {
       <div className="tw:overflow-x-auto tw:rounded-3xl tw:bg-surface tw:ring-1 tw:ring-ink/10">
         <table className="tw:w-full tw:min-w-[640px] tw:text-left tw:text-sm">
           <caption className="tw:sr-only">Member accounts</caption>
-          <thead className="tw:bg-sage-100 tw:text-xs tw:uppercase tw:tracking-wider tw:text-ink/70">
+          <thead className="tw:bg-sage-100 tw:text-xs tw:text-ink/70">
             <tr><th scope="col" className="tw:p-4">Name</th><th scope="col" className="tw:p-4">Email</th><th scope="col" className="tw:p-4">Role</th><th scope="col" className="tw:p-4">Joined</th><th scope="col" className="tw:p-4"><span className="tw:sr-only">Actions</span></th></tr>
           </thead>
           <tbody className="tw:divide-y tw:divide-ink/10">

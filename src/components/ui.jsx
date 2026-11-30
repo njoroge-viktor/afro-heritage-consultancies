@@ -24,16 +24,18 @@ export function Container({ className = "", children }) {
 
 /** Small caps label above a heading. Pass `color` (a text colour class) to change it on dark or coloured backgrounds. */
 export function Eyebrow({ children, className = "", color = "tw:text-rust" }) {
-  return <p className={cx("tw:text-xs tw:font-semibold tw:uppercase tw:tracking-[0.2em]", color, className)}>{children}</p>;
+  return <p className={cx("tw:text-xs tw:font-semibold ", color, className)}>{children}</p>;
 }
 
-/** Section heading block. Pass as="h1" when it is the page's main heading. */
-export function SectionTitle({ eyebrow, title, subtitle, center = false, as: Heading = "h2" }) {
+/**
+ * Section heading and optional one-line description, left-aligned. Pass as="h1" for the
+ * page's main heading. Sizes come from .display-1 / .display-2 in index.css.
+ */
+export function SectionTitle({ title, subtitle, as: Heading = "h2" }) {
   return (
-    <div data-reveal className={cx("tw:mb-10", center && "tw:mx-auto tw:max-w-2xl tw:text-center")}>
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-      <Heading className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">{title}</Heading>
-      {subtitle && <p className="tw:mt-3 tw:text-base tw:leading-relaxed tw:text-ink/70">{subtitle}</p>}
+    <div className="tw:mb-10 tw:max-w-3xl">
+      <Heading className={Heading === "h1" ? "display-1" : "display-2"}>{title}</Heading>
+      {subtitle && <p className="tw:mt-4 tw:text-lg tw:leading-relaxed tw:text-ink/75 tw:text-pretty">{subtitle}</p>}
     </div>
   );
 }
@@ -49,7 +51,7 @@ const variants = {
 };
 const sizes = { sm: "tw:px-3 tw:py-1.5 tw:text-sm", md: "tw:px-5 tw:py-2.5 tw:text-sm", lg: "tw:px-7 tw:py-3.5 tw:text-base" };
 export const btn = (variant = "primary", size = "md", extra = "") =>
-  cx("shine tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-full tw:font-semibold tw:transition tw:duration-300 tw:motion-safe:hover:-translate-y-0.5 tw:hover:shadow-lg tw:active:translate-y-0 tw:disabled:cursor-not-allowed tw:disabled:opacity-50 tw:disabled:hover:translate-y-0", variants[variant], sizes[size], extra);
+  cx("tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-full tw:font-semibold tw:transition tw:duration-300 tw:disabled:cursor-not-allowed tw:disabled:opacity-50", variants[variant], sizes[size], extra);
 
 export function Button({ variant, size, className, ...props }) {
   return <button type="button" {...props} className={btn(variant, size, className)} />;

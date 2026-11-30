@@ -35,7 +35,7 @@ export default function Programs() {
 
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" eyebrow="Program catalogue" title="Find the right program" subtitle="Schedules, fees and seats left for every AHC program. Pick one and send a request in under two minutes." />
+      <SectionTitle as="h1" title="Find the right program" subtitle="Schedules, fees and seats left for every AHC program. Pick one and send a request in under two minutes." />
       <search className="tw:mb-8 tw:flex tw:flex-col tw:gap-4 tw:lg:flex-row tw:lg:items-center tw:lg:justify-between">
         {/* Filter buttons (aria-pressed), not tabs: they filter one list rather than switch panels. */}
         <div role="group" aria-label="Program category" className="tw:flex tw:flex-wrap tw:gap-2">

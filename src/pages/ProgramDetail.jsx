@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom";
 import { IcArrowLeft, IcCalendarDays, IcCheck, IcClock, IcMapPin, IcUsers, IcWallet, IcGraduationCap } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
 import { Badge, ButtonLink, Container, ErrorState, Loading, cx, useTitle } from "../components/ui";
-import { EventCard, SeatsBadge, categoryIcon } from "../components/cards";
+import { EventCard, SeatsBadge } from "../components/cards";
 import { EnrollmentForm } from "../components/forms";
 import { seatsLeft, useResource } from "../lib/api";
 import { CATEGORIES, formatFee, todayISO, whatsappLink } from "../lib/site";
@@ -16,14 +16,13 @@ export default function ProgramDetail() {
   const events = useResource("/events?_sort=date&_order=asc");
   const enrollments = useResource("/enrollments?status=enrolled");
   const p = programs.data?.find((x) => x.slug === slug && x.active);
-  useTitle(p ? p.title : programs.loading ? "Programs" : programs.error ? "Programs" : "Page not found");
+  useTitle(p ? p.title : programs.loading || programs.error ? "Programs" : "Page not found");
 
   if (programs.loading) return <Loading />;
   if (programs.error) return <Container className="tw:py-14"><ErrorState onRetry={programs.reload} /></Container>;
   if (!p) return <NotFound />;
 
   const cat = CATEGORIES[p.category];
-  const Icon = categoryIcon[p.category];
   const photo = PROGRAM_PHOTOS[p.slug];
   const seats = seatsLeft(p, enrollments.data ?? []);
   const related = (events.data ?? []).filter((e) => e.programId === p.id && e.date >= todayISO());
@@ -42,11 +41,10 @@ export default function ProgramDetail() {
         <Container className={cx(photo && "tw:grid tw:items-center tw:gap-10 tw:lg:grid-cols-[1.2fr_1fr]")}>
           <div>
           <Link to={`/programs?category=${p.category}`} className="tw:inline-flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:opacity-80 tw:hover:opacity-100"><IcArrowLeft /> {cat.label} programs</Link>
-          <div className="tw:mt-6 tw:flex tw:items-start tw:gap-5">
-            <span className="tw:hidden tw:h-16 tw:w-16 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-2xl tw:bg-surface/20 tw:text-3xl tw:sm:flex"><Icon /></span>
+          <div className="tw:mt-6">
             <div>
-              <h1 className="tw:text-4xl tw:font-semibold tw:leading-tight tw:sm:text-5xl">{p.title}</h1>
-              <p className="tw:mt-3 tw:max-w-2xl tw:text-lg tw:opacity-85">{p.summary}</p>
+              <h1 className="display-1">{p.title}</h1>
+              <p className="tw:mt-4 tw:max-w-2xl tw:text-xl tw:leading-relaxed tw:opacity-90">{p.summary}</p>
               <div className="tw:mt-5 tw:flex tw:flex-wrap tw:gap-2">
                 <Badge className="tw:bg-surface/90 tw:text-ink">{formatFee(p.fee, p.feeUnit)}</Badge>
                 <SeatsBadge seats={seats} capacity={p.capacity} />
@@ -60,16 +58,17 @@ export default function ProgramDetail() {
 
       <Container className="tw:grid tw:gap-10 tw:py-14 tw:lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <dl className="tw:grid tw:gap-4 tw:sm:grid-cols-2">
+          {/* The key facts as one list with dividers, not six boxes. */}
+          <dl className="tw:grid tw:gap-x-10 tw:sm:grid-cols-2">
             {facts.map(([I, l, v]) => (
-              <div key={l} data-reveal className="lift tw:rounded-2xl tw:bg-surface tw:p-5 tw:ring-1 tw:ring-ink/10">
-                <dt className="tw:flex tw:items-center tw:gap-2 tw:text-xs tw:font-semibold tw:uppercase tw:tracking-wider tw:text-ink/70"><I className="tw:h-4 tw:w-4 tw:text-rust" />{l}</dt>
-                <dd className="tw:mt-2 tw:font-medium">{v}</dd>
+              <div key={l} className="tw:border-t tw:border-ink/15 tw:py-4">
+                <dt className="tw:flex tw:items-center tw:gap-2 tw:text-sm tw:font-semibold tw:text-ink/70"><I className="tw:h-4 tw:w-4 tw:text-rust" />{l}</dt>
+                <dd className="tw:mt-1 tw:text-lg">{v}</dd>
               </div>
             ))}
           </dl>
-          <h2 className="tw:mt-10 tw:text-2xl tw:font-semibold">About this program</h2>
-          <p className="tw:mt-3 tw:leading-relaxed tw:text-ink/80">{p.description}</p>
+          <h2 className="tw:mt-12 tw:text-3xl tw:font-semibold">About this program</h2>
+          <p className="tw:mt-4 tw:max-w-2xl tw:text-lg tw:leading-relaxed tw:text-ink/80">{p.description}</p>
           {p.highlights?.length > 0 && (
             <ul className="tw:mt-6 tw:space-y-3">
               {p.highlights.map((h) => <li key={h} className="tw:flex tw:gap-3"><span className="tw:mt-0.5 tw:flex tw:h-6 tw:w-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-sage-300"><IcCheck className="tw:h-4 tw:w-4" /></span>{h}</li>)}
@@ -77,7 +76,7 @@ export default function ProgramDetail() {
           )}
           {p.levels?.length > 0 && (
             <>
-              <h2 className="tw:mt-10 tw:text-2xl tw:font-semibold">Levels</h2>
+              <h2 className="tw:mt-12 tw:text-3xl tw:font-semibold">Levels</h2>
               <div className="tw:mt-3 tw:flex tw:flex-wrap tw:gap-2">{p.levels.map((l) => <Badge key={l} className="tw:bg-sage-100 tw:px-3 tw:py-1 tw:text-sm tw:text-ink tw:ring-1 tw:ring-sage-300">{l}</Badge>)}</div>
             </>
           )}
@@ -92,13 +91,13 @@ export default function ProgramDetail() {
           )}
           {related.length > 0 && (
             <>
-              <h2 className="tw:mt-10 tw:text-2xl tw:font-semibold">Upcoming dates</h2>
+              <h2 className="tw:mt-12 tw:text-3xl tw:font-semibold">Upcoming dates</h2>
               <div className="tw:mt-4 tw:space-y-4">{related.map((e) => <EventCard key={e.id} event={e} />)}</div>
             </>
           )}
         </div>
 
-        <aside id="enrol" data-reveal="right" className="tw:h-fit tw:rounded-3xl tw:bg-surface tw:p-6 tw:shadow-xl tw:shadow-sage-500/10 tw:ring-1 tw:ring-ink/10 tw:sm:p-8 tw:lg:sticky tw:lg:top-28">
+        <aside id="enrol" className="tw:h-fit tw:rounded-3xl tw:bg-surface tw:p-6 tw:shadow-xl tw:shadow-sage-500/10 tw:ring-1 tw:ring-ink/10 tw:sm:p-8 tw:lg:sticky tw:lg:top-28">
           <h2 className="tw:text-2xl tw:font-semibold">{seats === 0 ? "Join the waitlist" : "Request a place"}</h2>
           <p className="tw:mb-6 tw:mt-1 tw:text-sm tw:text-ink/70">Takes under two minutes. We'll confirm within 24 hours.</p>
           <EnrollmentForm compact programs={programs.data} events={events.data ?? []} initial={`p:${p.id}`} />
