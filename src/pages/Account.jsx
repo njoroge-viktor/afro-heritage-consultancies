@@ -26,8 +26,8 @@ function AccountPage() {
   };
   const links = [
     [IcNewspaper, "Read the blog", "/blog"],
-    [IcCalendarDays, "Upcoming events", "/events"],
-    [IcLaptop, "Explore the Tech Hub", "/tech-hub"],
+    [IcCalendarDays, "Upcoming events", "/media"],
+    [IcLaptop, "Explore", "/tech-hub"],
   ];
   return (
     <Container className="tw:py-14">

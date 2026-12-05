@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Afro Heritage Consultancies",
   short: "AHC",
-  tagline: "Touching Minds, Educating Hearts",
+  tagline: "Educating Hearts. Enriching Humanity",
   phone: "+254 117 455 148",
   phoneHref: "tel:+254117455148",
   whatsapp: "254117455148",
@@ -14,9 +14,9 @@ export const whatsappLink = (text = "Hello Afro Heritage Consultancies, I'd like
   `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const CATEGORIES = {
-  education: { label: "Education", blurb: "English and CBE / 8-4-4 tuition, plus spoken English coaching for adults and international learners.", color: "tw:bg-sage-300 tw:text-ink" },
+  education: { label: "Education", blurb: "Language classes in English, Kiswahili and French, plus CBE and 8-4-4 subject tuition.", color: "tw:bg-sage-300 tw:text-ink" },
   digital: { label: "Digital Skills", blurb: "Digital marketing, photography, video and editing — real, marketable skills for youth and small businesses.", color: "tw:bg-rust-fill tw:text-white" },
-  community: { label: "Community & Adventure", blurb: "Hikes, photo walks, interest groups and a coworking space that bring people together and tell local stories.", color: "tw:bg-night tw:text-paper" },
+  community: { label: "Community & Adventure", blurb: "Photo walks, interest groups and outreach that bring people together and tell local stories.", color: "tw:bg-night tw:text-paper" },
 };
 
 export const EVENT_TYPES = {

@@ -18,8 +18,8 @@ const faqs = [
   ["How do I enrol?", "Pick a program or event and send the short enrollment form. It takes under two minutes. Our team then calls or WhatsApps you within 24 hours to confirm the details."],
   ["Do I pay when I send a request?", "No. Sending a request is free. We confirm the schedule and fees with you first, before anything is paid."],
   ["Where are you located?", `We're at ${SITE.address}. The office is open ${SITE.hours}.`],
-  ["Do you offer online classes?", "Spoken English coaching is available online for international learners, and some workshops — like Raise Smart, Raise Safe — are delivered online."],
-  ["Can adults join, or is it only for school learners?", "Adults are very welcome: spoken English coaching, digital skills courses, hikes, photo walks and the coworking space are all open to adults."],
+  ["Do you offer online classes?", "Yes, for selected programs such as Kiswahili and digital marketing. Message us on WhatsApp to ask what is running online."],
+  ["Can adults join, or is it only for school learners?", "Adults are very welcome in our language classes, digital skills courses and photo walks."],
 ];
 
 const HERO_SLIDES = [
@@ -110,9 +110,9 @@ function Hero() {
       <Container className="tw:relative tw:z-10 tw:flex tw:h-full tw:flex-col tw:justify-center tw:pb-16">
         <div className={cx("enter-left tw:transition-opacity tw:duration-700", HERO_SLIDES[active].logo && "tw:max-md:invisible tw:max-md:opacity-0")}>
         <div className="tw:max-w-[78%] tw:sm:max-w-xl tw:md:max-w-[22rem] tw:lg:max-w-[30rem] tw:xl:max-w-xl tw:[text-shadow:0_1px_12px_rgb(0_0_0/0.45)]">
-          <p className="tw:text-xs tw:font-semibold tw:text-white">Community education in Ngong and Marsabit, Kenya</p>
+          <p className="tw:text-xs tw:font-semibold tw:text-white">Community education in Kenya</p>
           <h1 className="tw:mt-4 tw:text-4xl tw:font-semibold tw:leading-[1.05] tw:sm:text-6xl tw:xl:text-7xl">
-            Touching Minds,<br /><span className="tw:italic tw:text-leaf">Educating Hearts</span>
+            Educating Hearts.{" "}<br /><span className="tw:italic tw:text-leaf">Enriching Humanity</span>
           </h1>
           <p className="tw:mt-5 tw:text-base tw:leading-relaxed tw:text-white tw:sm:text-lg">
             Quality tuition, practical digital skills and community programs that help learners and families <b>learn, earn and connect</b>.
@@ -157,8 +157,7 @@ export default function Home() {
   useTitle(null);
   const programs = useResource("/programs?active=true");
   const events = useResource(`/events?date_gte=${todayISO()}&_sort=date&_order=asc&_limit=3`);
-  const enrollments = useResource("/enrollments?status=enrolled");
-  const featured = (programs.data ?? []).filter((p) => ["english-tuition", "digital-marketing", "hiking-club"].includes(p.slug));
+  const featured = (programs.data ?? []).filter((p) => ["language", "digital-marketing", "photography"].includes(p.slug));
 
   return (
     <>
@@ -169,7 +168,7 @@ export default function Home() {
         <Container>
           <div className="tw:mb-12 tw:max-w-3xl">
             <h2 id="home-areas" className="display-2">Learn, earn and connect</h2>
-            <p className="tw:mt-4 tw:text-lg tw:leading-relaxed tw:text-ink/75">Three program areas and one community, at Kony House in Ngong.</p>
+            <p className="tw:mt-4 tw:text-lg tw:leading-relaxed tw:text-ink/75">Three program areas and one community.</p>
           </div>
           <ul className="tw:grid tw:gap-x-10 tw:gap-y-12 tw:md:grid-cols-3">
             {Object.entries(CATEGORIES).map(([key, c]) => {
@@ -188,8 +187,8 @@ export default function Home() {
           </ul>
           <p className="tw:mt-14 tw:flex tw:flex-wrap tw:items-center tw:gap-x-3 tw:gap-y-1 tw:border-t tw:border-ink/10 tw:pt-6 tw:text-ink/80">
             <IcDownload className="tw:text-rust" /> Revising for exams?
-            <Link to="/past-papers" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Free past papers and marking schemes</Link>
-            for 8-4-4 Mathematics and Physics.
+            <Link to="/resources" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Free past papers, notes and marking schemes</Link>
+            in our resources.
           </p>
         </Container>
       </section>
@@ -202,7 +201,7 @@ export default function Home() {
             <ButtonLink to="/programs" variant="outline">All programs</ButtonLink>
           </div>
           <div className="tw:grid tw:gap-x-8 tw:gap-y-12 tw:md:grid-cols-3">
-            {featured.map((p) => <ProgramCard key={p.id} program={p} seats={seatsLeft(p, enrollments.data ?? [])} />)}
+            {featured.map((p) => <ProgramCard key={p.id} program={p} seats={seatsLeft(p)} />)}
           </div>
         </Container>
       </section>
@@ -248,7 +247,7 @@ export default function Home() {
               <h2 id="home-events" className="display-2">Coming up</h2>
               <p className="tw:mt-4 tw:text-lg tw:text-ink/75">Hikes, photo walks, workshops and tuition intakes.</p>
             </div>
-            <ButtonLink to="/events" variant="outline"><IcCalendarDays /> All events</ButtonLink>
+            <ButtonLink to="/media" variant="outline"><IcCalendarDays /> All events</ButtonLink>
           </div>
           <div className="tw:grid tw:gap-5">
             {(events.data ?? []).map((e) => <EventCard key={e.id} event={e} />)}
@@ -262,12 +261,12 @@ export default function Home() {
         <Container className="tw:grid tw:items-start tw:gap-12 tw:lg:grid-cols-[1fr_1.15fr] tw:lg:gap-16">
           <div>
             <h2 id="home-people" className="display-2">The people of AHC</h2>
-            <p className="tw:mt-4 tw:text-lg tw:leading-relaxed tw:text-ink/75">Our Director leads tuition, digital skills and community work in Ngong and Marsabit, with tutors, volunteers and partners from Kenya and around the world.</p>
+            <p className="tw:mt-4 tw:text-lg tw:leading-relaxed tw:text-ink/75">Our Director leads tuition, digital skills and community work in communities across Kenya, with tutors, volunteers and partners from around the world.</p>
             <div className="tw:mt-8 tw:flex tw:items-center tw:gap-5">
               <Photo name="director-01-official-headshot" sizes="6rem" position="center 25%" className="tw:shrink-0" imgClassName="tw:h-24 tw:w-24 tw:rounded-full tw:object-cover" />
               <p><Link to="/about#director" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Meet our Director</Link><br /><Link to="/about#team" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Meet the team</Link></p>
             </div>
-            <ButtonLink to="/gallery" variant="outline" className="tw:mt-8">See the gallery</ButtonLink>
+            <ButtonLink to="/media#gallery" variant="outline" className="tw:mt-8">See the gallery</ButtonLink>
           </div>
           <ul className="tw:grid tw:grid-cols-2 tw:gap-3">
             {PEOPLE_PHOTOS.map((n) => (
@@ -287,7 +286,7 @@ export default function Home() {
               <AhcBlocks inverse />
               <h2 id="home-techhub" className="display-2 tw:mt-6">The AHC Tech Hub</h2>
               <p className="tw:mt-4 tw:max-w-lg tw:text-lg tw:text-white/85">Websites, design, marketing, photography, coding classes, IT support and printing, all at Kony House.</p>
-              <Link to="/tech-hub" className="tw:mt-7 tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:bg-[#f5c400] tw:px-5 tw:font-bold tw:text-black tw:hover:underline">Explore the Tech Hub</Link>
+              <Link to="/tech-hub" className="tw:mt-7 tw:inline-flex tw:min-h-12 tw:items-center tw:gap-2 tw:bg-[#f5c400] tw:px-5 tw:font-bold tw:text-black tw:hover:underline">Explore</Link>
             </div>
             <Photo name="digital-skills-04-video-presenting" sizes="(min-width: 1024px) 30rem, 100vw" imgClassName="tw:aspect-[3/2] tw:w-full tw:object-cover" />
           </div>

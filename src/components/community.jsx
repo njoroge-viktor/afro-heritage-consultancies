@@ -11,7 +11,7 @@ export function CommunityOutreach() {
         <div>
           <Eyebrow>Community outreach</Eyebrow>
           <h2 id="outreach-title" className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">Out in the community</h2>
-          <p className="tw:mt-4 tw:leading-relaxed tw:text-ink/75">Beyond our programs at Kony House, our team runs outreach visits and community sessions, from Ngong to Marsabit in northern Kenya.</p>
+          <p className="tw:mt-4 tw:leading-relaxed tw:text-ink/75">Beyond our programs at Kony House, our team runs outreach visits and community sessions, in communities across Kenya, including Marsabit in the north.</p>
         </div>
       </div>
 

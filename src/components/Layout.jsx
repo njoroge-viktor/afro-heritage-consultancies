@@ -3,17 +3,16 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Offcanvas } from "bootstrap";
 import { IcClock, IcLogIn, IcMapPin, IcMenu, IcPhone, IcUser, IcWhatsapp } from "./icons";
 import { Container, Loading, Logo, ThemeToggle, btn, cx, useTooltip } from "./ui";
-import { AhcBlocks } from "./AhcBlocks";
 import { SITE, whatsappLink } from "../lib/site";
 import { useAuth } from "../lib/auth";
 
 const links = [
   { to: "/", label: "Home", end: true },
   { to: "/programs", label: "Programs" },
-  { to: "/events", label: "Events" },
+  { to: "/tech-hub", label: "Explore" }, // the AHC Tech Hub
+  { to: "/media", label: "Media" },
+  { to: "/resources", label: "Resources" },
   { to: "/blog", label: "Blog" },
-  { to: "/gallery", label: "Gallery" },
-  { to: "/past-papers", label: "Past papers" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
@@ -26,21 +25,6 @@ function AccountLink({ className }) {
   return user.role === "admin"
     ? <Link to="/admin" className={className}><IcUser /> Admin</Link>
     : <Link to="/account" className={className}><IcUser /> Your account</Link>;
-}
-
-/** Thin bar above the header: the way into the Tech Hub, and the account link. */
-function UtilityBar() {
-  return (
-    <nav aria-label="Tech Hub and account" className="tw:bg-night tw:text-paper">
-      <Container className="tw:flex tw:min-h-10 tw:items-center tw:justify-between tw:gap-4 tw:text-sm">
-        <Link to="/tech-hub" className="tw:group tw:inline-flex tw:items-center tw:gap-2.5 tw:py-1.5 tw:font-semibold">
-          <AhcBlocks inverse className="th-blocks--small" />
-          <span className="tw:group-hover:underline tw:underline-offset-4">Explore the Tech Hub</span>
-        </Link>
-        <AccountLink className="tw:inline-flex tw:items-center tw:gap-1.5 tw:py-1.5 tw:font-semibold tw:hover:underline tw:underline-offset-4" />
-      </Container>
-    </nav>
-  );
 }
 
 function Navbar() {
@@ -81,6 +65,7 @@ function Navbar() {
         </nav>
         <div className="tw:flex tw:items-center tw:gap-2">
           <ThemeToggle />
+          <AccountLink className="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:px-3 tw:py-2 tw:text-sm tw:font-semibold tw:text-ink/80 tw:hover:bg-ink/5 tw:hover:text-ink tw:max-md:hidden" />
           <Link to="/enroll" className={btn("primary", "md", "tw:max-md:hidden")}>Enrol now</Link>
           <button type="button" data-bs-toggle="offcanvas" data-bs-target="#mobile-nav" aria-controls="mobile-nav" aria-label="Open menu"
             className="tw:flex tw:h-10 tw:w-10 tw:items-center tw:justify-center tw:rounded-full tw:transition tw:hover:bg-ink/5 tw:xl:hidden">
@@ -99,13 +84,12 @@ function Navbar() {
           <nav aria-label="Main" className="tw:flex tw:flex-col tw:gap-1">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end}
-                className={({ isActive }) => cx("tw:flex tw:items-center tw:justify-between tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition tw:motion-safe:hover:translate-x-1", isActive ? "tw:bg-sage-300" : "tw:hover:bg-ink/5")}>
+                className={({ isActive }) => cx("tw:flex tw:items-center tw:justify-between tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition", isActive ? "tw:bg-sage-300" : "tw:hover:bg-ink/5")}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
           <div className="tw:mt-4 tw:grid tw:gap-2">
-            <Link to="/tech-hub" className={btn("dark", "md")}><AhcBlocks inverse className="th-blocks--small" /> Explore the Tech Hub</Link>
             <AccountLink className={btn("outline", "md")} />
             <Link to="/enroll" className={btn("primary", "md")}>Enrol now</Link>
             <a href={whatsappLink()} target="_blank" rel="noreferrer" className={btn("whatsapp", "md")}><IcWhatsapp /> WhatsApp us</a>
@@ -130,13 +114,13 @@ function Footer() {
             </div>
           </div>
           <p className="tw:mt-5 tw:max-w-sm tw:text-sm tw:leading-relaxed tw:text-paper/70">
-            A Kenyan community education organization helping learners and families across Ngong learn, earn and connect.
+            A Kenyan community education organization helping learners and families learn, earn and connect.
           </p>
         </div>
         <nav aria-labelledby="footer-explore">
-          <h2 id="footer-explore" className="tw:font-sans tw:text-sm tw:font-semibold tw:text-leaf">Explore</h2>
+          <h2 id="footer-explore" className="tw:font-sans tw:text-sm tw:font-semibold tw:text-leaf">Site</h2>
           <ul className="tw:mt-4 tw:space-y-2 tw:text-sm tw:text-paper/80">
-            {[["Programs", "/programs"], ["Events", "/events"], ["Blog", "/blog"], ["Gallery", "/gallery"], ["Tech Hub", "/tech-hub"], ["Past papers", "/past-papers"], ["Enrol now", "/enroll"], ["About", "/about"], ["Contact", "/contact"]].map(([l, to]) => (
+            {[["Programs", "/programs"], ["Explore", "/tech-hub"], ["Media", "/media"], ["Resources", "/resources"], ["Blog", "/blog"], ["Enrol now", "/enroll"], ["About", "/about"], ["Contact", "/contact"]].map(([l, to]) => (
               <li key={to}><Link to={to} className="tw:hover:text-leaf">{l}</Link></li>
             ))}
           </ul>
@@ -197,7 +181,6 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="tw:sr-only tw:focus:not-sr-only tw:focus:fixed tw:focus:left-4 tw:focus:top-4 tw:focus:z-[100] tw:focus:rounded-full tw:focus:bg-ink tw:focus:px-4 tw:focus:py-2 tw:focus:text-cream">Skip to content</a>
-      <UtilityBar />
       <Navbar />
       <main id="main" ref={main} tabIndex={-1}>
         <Suspense fallback={<Loading />}>

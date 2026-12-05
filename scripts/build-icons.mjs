@@ -11,7 +11,6 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 // Component name → "bi:<bootstrap icon>" or "fa-<solid|brands>:<font awesome icon>"
 const ICONS = {
-  IcArrowRight: "bi:arrow-right",
   IcArrowLeft: "bi:arrow-left",
   IcBookOpen: "bi:book",
   IcCalendarDays: "bi:calendar3",
@@ -57,7 +56,6 @@ const ICONS = {
   IcTriangleAlert: "bi:exclamation-triangle",
   IcUsers: "bi:people",
   IcVideo: "bi:camera-video",
-  IcWallet: "bi:wallet2",
   IcWifi: "bi:wifi",
   IcX: "bi:x-lg",
   IcSun: "bi:sun",

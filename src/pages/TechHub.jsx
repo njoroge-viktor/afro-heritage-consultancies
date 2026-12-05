@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation, useParams } from "react-router-dom";
 import {
-  IcArrowLeft, IcArrowRight, IcCamera, IcCheck, IcCode, IcLaptop, IcMegaphone, IcPalette, IcPrinter, IcTools, IcWhatsapp, IcWifi,
+  IcArrowLeft, IcCamera, IcCheck, IcCode, IcLaptop, IcMegaphone, IcPalette, IcPrinter, IcTools, IcWhatsapp, IcWifi,
 } from "../components/icons";
 import { Photo } from "../components/media";
 import { cx, useTitle } from "../components/ui";
@@ -117,7 +117,7 @@ export function TechHubHome() {
   return (
     <>
       <section aria-labelledby="th-front" className="th-front">
-        <h1 id="th-front" className="th-front__title">Build it, learn it, fix it, in Ngong.</h1>
+        <h1 id="th-front" className="th-front__title">Build it, learn it, fix it.</h1>
         <p className="th-front__standfirst">The AHC Tech Hub makes websites, designs and videos for local businesses, teaches computer and coding skills, and keeps laptops and offices running. One door at Kony House, Zambia stage.</p>
         <div className="th-front__grid">
           <StoryCard service={lead} size="lead" headingAs="h2" />
@@ -187,7 +187,6 @@ export function TechHubService() {
           <p className="th-service__for">{s.forWho}</p>
           <div className="th-band__actions">
             <a href={whatsappLink(`Hello AHC Tech Hub, I'd like a quote for ${s.name.toLowerCase()}.`)} target="_blank" rel="noreferrer" className="th-button th-button--yellow"><IcWhatsapp /> Ask for a quote</a>
-            {s.link && <Link to={s.link.to} className="th-button th-button--outline">{s.link.label} <IcArrowRight /></Link>}
           </div>
         </section>
       </div>

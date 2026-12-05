@@ -56,15 +56,14 @@ export const SHOW_UNCONFIRMED = import.meta.env.DEV;
 
 /** Program card / detail photo for each program slug (programs without one use a coloured panel). */
 export const PROGRAM_PHOTOS = {
-  "english-tuition": "tuition-01-learners-on-phones",
+  language: "tuition-01-learners-on-phones",
   "cbe-844-tuition": "tuition-02-two-learners-smiling",
-  "spoken-english-adults": "tuition-03-adult-learners-desks",
   "digital-marketing": "digital-skills-04-video-presenting",
   photography: "hero-02-youth-media-session",
 };
 
 /** Programs whose detail page shows the learner video testimonial. */
-export const TESTIMONIAL_PROGRAMS = new Set(["english-tuition", "cbe-844-tuition"]);
+export const TESTIMONIAL_PROGRAMS = new Set(["language", "cbe-844-tuition"]);
 
 /**
  * Impact figures shown beside the book-donation photo, e.g. ["1,200", "books donated"].

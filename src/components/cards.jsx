@@ -3,7 +3,7 @@ import { IcCalendarDays, IcClock, IcMapPin, IcUsers } from "./icons";
 import { Badge, cx } from "./ui";
 import { Photo } from "./media";
 import { KEEP_WATERMARK, PROGRAM_PHOTOS } from "../lib/media";
-import { CATEGORIES, EVENT_TYPES, formatDate, formatFee, formatTime, safeUrl } from "../lib/site";
+import { CATEGORIES, EVENT_TYPES, formatDate, formatTime, safeUrl } from "../lib/site";
 
 export function SeatsBadge({ seats, capacity }) {
   if (seats === null || seats === undefined) return null;
@@ -40,7 +40,6 @@ export function ProgramCard({ program, seats, headingAs: Heading = "h3" }) {
         <div className="tw:flex tw:gap-2"><dt className="tw:sr-only">Duration</dt><IcCalendarDays className="tw:mt-0.5 tw:shrink-0 tw:text-rust" /><dd>{program.duration}</dd></div>
       </dl>
       <div className="tw:mt-auto tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:pt-5">
-        <p className="tw:font-semibold">{formatFee(program.fee, program.feeUnit)}</p>
         <SeatsBadge seats={seats} capacity={program.capacity} />
       </div>
     </article>
@@ -71,7 +70,6 @@ export function EventCard({ event, past = false }) {
           <span className="tw:flex tw:items-center tw:gap-1.5"><IcMapPin className="tw:text-rust" />{event.location}</span>
         </p>
         <div className="tw:mt-4 tw:flex tw:flex-wrap tw:items-center tw:gap-4">
-          {Number(event.fee) > 0 && <span className="tw:text-sm tw:font-semibold">{formatFee(event.fee)}</span>}
           {!past && <Link to={`/enroll?event=${event.id}`} className="tw:font-semibold tw:text-rust tw:underline tw:decoration-2 tw:underline-offset-4">Reserve a spot<span className="tw:sr-only">: {event.title}</span></Link>}
           {flyer && <a href={flyer} target="_blank" rel="noreferrer" className="tw:text-sm tw:font-medium tw:text-ink/70 tw:underline tw:underline-offset-4 tw:hover:text-ink">View flyer<span className="tw:sr-only">: {event.title} (opens in a new tab)</span></a>}
         </div>

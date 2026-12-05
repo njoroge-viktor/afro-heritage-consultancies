@@ -1,20 +1,60 @@
+import { useId, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { IcArrowLeft, IcCalendarDays, IcCheck, IcClock, IcMapPin, IcUsers, IcWallet, IcGraduationCap } from "../components/icons";
+import { IcArrowLeft, IcCalendarDays, IcCheck, IcClock, IcMapPin, IcUsers, IcGraduationCap } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
 import { Badge, ButtonLink, Container, ErrorState, Loading, cx, useTitle } from "../components/ui";
 import { EventCard, SeatsBadge } from "../components/cards";
 import { EnrollmentForm } from "../components/forms";
 import { seatsLeft, useResource } from "../lib/api";
-import { CATEGORIES, formatFee, todayISO, whatsappLink } from "../lib/site";
+import { CATEGORIES, todayISO, whatsappLink } from "../lib/site";
 import NotFound from "./NotFound";
 import { Photo, TestimonialVideo } from "../components/media";
 import { PROGRAM_PHOTOS, TESTIMONIAL_PROGRAMS } from "../lib/media";
+
+/**
+ * One tab per language taught (English, Kiswahili, French). WAI-ARIA tabs: arrow keys,
+ * Home and End move between tabs and selection follows focus; only the selected tab is in
+ * the Tab order. The selected tab is underlined (.lang-tab in index.css), not just coloured.
+ */
+function LanguageTabs({ languages }) {
+  const [selected, setSelected] = useState(0);
+  const tabs = useRef([]);
+  const baseId = useId();
+  const select = (i) => {
+    setSelected(i);
+    tabs.current[i]?.focus();
+  };
+  const onKeyDown = (e) => {
+    const last = languages.length - 1;
+    const next = { ArrowRight: selected === last ? 0 : selected + 1, ArrowLeft: selected === 0 ? last : selected - 1, Home: 0, End: last }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    select(next);
+  };
+  return (
+    <div className="tw:mt-8">
+      <div role="tablist" aria-label="Languages" onKeyDown={onKeyDown} className="tw:flex tw:gap-6 tw:border-b tw:border-ink/15">
+        {languages.map((l, i) => (
+          <button key={l.name} ref={(el) => (tabs.current[i] = el)} id={`${baseId}-tab-${i}`} type="button" role="tab"
+            aria-selected={selected === i} tabIndex={selected === i ? 0 : -1} onClick={() => select(i)}
+            className="lang-tab tw:py-3 tw:text-lg tw:font-semibold">
+            {l.name}
+          </button>
+        ))}
+      </div>
+      {languages.map((l, i) => (
+        <div key={l.name} role="tabpanel" aria-labelledby={`${baseId}-tab-${i}`} hidden={selected !== i} tabIndex={selected === i ? 0 : undefined}>
+          <p className="tw:max-w-2xl tw:pt-4 tw:text-lg tw:leading-relaxed tw:text-ink/80">{l.text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function ProgramDetail() {
   const { slug } = useParams();
   const programs = useResource("/programs");
   const events = useResource("/events?_sort=date&_order=asc");
-  const enrollments = useResource("/enrollments?status=enrolled");
   const p = programs.data?.find((x) => x.slug === slug && x.active);
   useTitle(p ? p.title : programs.loading || programs.error ? "Programs" : "Page not found");
 
@@ -24,13 +64,12 @@ export default function ProgramDetail() {
 
   const cat = CATEGORIES[p.category];
   const photo = PROGRAM_PHOTOS[p.slug];
-  const seats = seatsLeft(p, enrollments.data ?? []);
+  const seats = seatsLeft(p);
   const related = (events.data ?? []).filter((e) => e.programId === p.id && e.date >= todayISO());
   const facts = [
     [IcUsers, "Who it's for", p.audience],
     [IcClock, "Schedule", p.schedule],
     [IcCalendarDays, "Duration", p.duration],
-    [IcWallet, "Fee", formatFee(p.fee, p.feeUnit)],
     [IcGraduationCap, "Seats left", seats === null ? "—" : seats === 0 ? "Full — join the waitlist" : `${seats} of ${p.capacity}`],
     [IcMapPin, "Where", p.location],
   ];
@@ -46,7 +85,6 @@ export default function ProgramDetail() {
               <h1 className="display-1">{p.title}</h1>
               <p className="tw:mt-4 tw:max-w-2xl tw:text-xl tw:leading-relaxed tw:opacity-90">{p.summary}</p>
               <div className="tw:mt-5 tw:flex tw:flex-wrap tw:gap-2">
-                <Badge className="tw:bg-surface/90 tw:text-ink">{formatFee(p.fee, p.feeUnit)}</Badge>
                 <SeatsBadge seats={seats} capacity={p.capacity} />
               </div>
             </div>
@@ -69,6 +107,7 @@ export default function ProgramDetail() {
           </dl>
           <h2 className="tw:mt-12 tw:text-3xl tw:font-semibold">About this program</h2>
           <p className="tw:mt-4 tw:max-w-2xl tw:text-lg tw:leading-relaxed tw:text-ink/80">{p.description}</p>
+          {p.languages?.length > 0 && <LanguageTabs languages={p.languages} />}
           {p.highlights?.length > 0 && (
             <ul className="tw:mt-6 tw:space-y-3">
               {p.highlights.map((h) => <li key={h} className="tw:flex tw:gap-3"><span className="tw:mt-0.5 tw:flex tw:h-6 tw:w-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-sage-300"><IcCheck className="tw:h-4 tw:w-4" /></span>{h}</li>)}

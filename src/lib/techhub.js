@@ -11,7 +11,7 @@ export const SERVICES = [
     photo: "intl-04-mixed-class-group-work",
     intro: "We plan, design and build websites and simple web apps that work well on the phones your customers actually use, and we show you how to keep them up to date.",
     includes: ["Business and school websites", "Online shops and booking pages", "Simple web apps and dashboards", "Hosting, domain and email set-up", "Training so your team can update the site"],
-    forWho: "Small businesses, schools, churches, community groups and start-ups in Ngong and beyond.",
+    forWho: "Small businesses, schools, churches, community groups and start-ups.",
   },
   {
     slug: "graphic-design",
@@ -56,17 +56,16 @@ export const SERVICES = [
     photo: "tuition-01-learners-on-phones",
     intro: "Bring us the laptop that's running slow, the printer that won't connect or the office that needs Wi-Fi. We fix it, set it up properly and explain what we did.",
     includes: ["Laptop and desktop servicing", "Software installation and updates", "Virus removal and backups", "Wi-Fi and small office networks", "Phone set-up and data transfer"],
-    forWho: "Homes, students, small offices and schools around Ngong.",
+    forWho: "Homes, students, small offices and schools.",
   },
   {
     slug: "coworking",
     name: "Coworking & Wi-Fi",
-    short: "A calm desk with 24 hr Wi-Fi at Kony House, Ngong.",
+    short: "A calm desk with 24 hr Wi-Fi at Kony House.",
     photo: "intl-03-learners-helping-each-other",
     intro: "A quiet, connected place to work, study or meet clients, with reading space, a meeting space, and teas and coffees.",
     includes: ["Hot desks by the day or month", "24 hr Wi-Fi access", "Meeting space for clients", "Reading space", "Teas and coffees"],
     forWho: "Freelancers, remote workers, students and small teams.",
-    link: { to: "/programs/coworking-space", label: "See coworking prices" },
   },
   {
     slug: "printing-cyber",
@@ -75,7 +74,7 @@ export const SERVICES = [
     photo: "tuition-02-two-learners-smiling",
     intro: "Everyday digital errands done quickly and carefully, with help on hand if you're not sure how to fill something in online.",
     includes: ["Printing, photocopying and scanning", "Typing and document formatting", "CVs and cover letters", "Online applications and registrations", "Help with e-Citizen and KRA services"],
-    forWho: "Anyone in Ngong who needs a document printed or a form filled in online.",
+    forWho: "Anyone who needs a document printed or a form filled in online.",
   },
 ];
 

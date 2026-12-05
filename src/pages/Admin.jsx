@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   IcCalendarPlus, IcDownload, IcExternalLink, IcInbox, IcLogOut, IcMail, IcMailOpen, IcPencil, IcPhone, IcPlus,
-  IcInfo, IcRefreshCw, IcSearch, IcStickyNote, IcTarget, IcTimer, IcTrash2, IcTriangleAlert, IcUsers,
+  IcRefreshCw, IcSearch, IcStickyNote, IcTarget, IcTimer, IcTrash2, IcTriangleAlert, IcUsers,
 } from "../components/icons";
 import { IcWhatsapp } from "../components/icons";
 import { Badge, Button, Container, ErrorState, Field, Loading, Modal, cx, focusFirstInvalid, inputClass, useTitle, useToast } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { RequireUser } from "./Login";
 import { BlogAdmin, MembersAdmin } from "./AdminBlog";
-import { api, exportDb, hasLocalEdits, importDb, resetLocalData, seatsLeft, useResource } from "../lib/api";
+import { api, seatsLeft, useResource } from "../lib/api";
 import { CATEGORIES, EVENT_TYPES, STATUSES, formatDate, formatFee, safeUrl, timeAgo, todayISO, validPhone } from "../lib/site";
 
 const DAY = 864e5;
@@ -17,8 +17,8 @@ const GOAL = { requests: 30, weeks: 8 };
 
 /*
  * The admin dashboard needs a signed-in admin (see netlify/functions and lib/auth.jsx).
- * Blog posts and members are shared through the server. Enrollment requests, messages,
- * programs and events are still kept in this browser on top of db.json (see lib/api.js).
+ * Everything here is stored on the server, so changes show on the website straight away
+ * and the dashboard looks the same on every device.
  */
 export default function Admin() {
   useTitle("Staff area");
@@ -30,69 +30,6 @@ function AdminDashboard() {
   const navigate = useNavigate();
   // Leave the admin page first, or the sign-in guard would redirect to /login.
   return <Dashboard onLogout={async () => { navigate("/"); await signOut(); }} />;
-}
-
-/* ---------- No-backend data controls ---------- */
-function DataPanel() {
-  const toast = useToast();
-  const [dirty, setDirty] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const file = useRef(null);
-  useEffect(() => {
-    const check = () => hasLocalEdits().then(setDirty).catch(() => {});
-    check();
-    window.addEventListener("ahc-db-change", check);
-    return () => window.removeEventListener("ahc-db-change", check);
-  }, []);
-
-  const download = async () => {
-    const data = await exportDb();
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
-    a.download = "db.json";
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast({ tone: "success", title: "db.json downloaded", desc: "Replace public/db.json with it and redeploy to publish." });
-  };
-
-  const onImport = async (e) => {
-    const f = e.target.files?.[0];
-    e.target.value = "";
-    if (!f) return;
-    try {
-      const done = await importDb(JSON.parse(await f.text()));
-      toast({ tone: "success", title: "Data imported", desc: done.join(", ") });
-    } catch (err) {
-      toast({ tone: "error", title: "Import failed", desc: err.message });
-    }
-  };
-
-  return (
-    <div className="tw:mt-6 tw:flex tw:flex-col tw:gap-4 tw:rounded-3xl tw:border tw:border-sky-500/30 tw:bg-sky-500/10 tw:p-5 tw:lg:flex-row tw:lg:items-center">
-      <IcInfo className="tw:h-6 tw:w-6 tw:text-sky-600" />
-      <div className="tw:flex-1 tw:text-sm">
-        <p className="tw:font-semibold">This site has no backend — data comes from <code className="tw:rounded tw:bg-ink/10 tw:px-1">db.json</code>.</p>
-        <p className="tw:mt-1 tw:text-ink/70">
-          Your changes are saved in <b>this browser only</b>. Visitors send enrollment requests and messages to AHC on WhatsApp — log them here to track them.
-          To publish program or event changes, export <code className="tw:rounded tw:bg-ink/10 tw:px-1">db.json</code>, replace <code className="tw:rounded tw:bg-ink/10 tw:px-1">public/db.json</code> and redeploy.
-          {dirty && <b className="tw:text-amber-700 tw:dark:text-amber-400"> You have unpublished program/event changes.</b>}
-        </p>
-      </div>
-      <div className="tw:flex tw:flex-wrap tw:gap-2">
-        <Button size="sm" onClick={download}><IcDownload /> Export db.json</Button>
-        <Button size="sm" variant="outline" onClick={() => file.current.click()}>Import</Button>
-        <Button size="sm" variant="ghost" onClick={() => setConfirm(true)}><IcRefreshCw /> Discard local changes</Button>
-        <input ref={file} type="file" accept="application/json,.json" onChange={onImport} className="tw:hidden" aria-label="Import db.json" />
-      </div>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Discard local changes?">
-        <p className="tw:text-sm tw:text-ink/70">Everything saved in this browser (logged requests, messages, program and event edits) is removed, and the site goes back to the published db.json. Export first if you want a copy.</p>
-        <div className="tw:mt-6 tw:flex tw:justify-end tw:gap-2">
-          <Button variant="outline" onClick={() => setConfirm(false)}>Cancel</Button>
-          <Button variant="danger" onClick={async () => { await resetLocalData(); setConfirm(false); toast({ tone: "success", title: "Back to the published db.json" }); }}>Discard</Button>
-        </div>
-      </Modal>
-    </div>
-  );
 }
 
 /* Staff log a request that arrived on WhatsApp or by phone */
@@ -200,7 +137,6 @@ function Dashboard({ onLogout }) {
         </div>
       </div>
 
-      <DataPanel />
 
       <div className="tw:mt-8 tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
         <Stat icon={IcTarget} label={`Requests · last ${GOAL.weeks} weeks`} value={`${stats.recent}/${GOAL.requests}`}
@@ -226,7 +162,7 @@ function Dashboard({ onLogout }) {
         {tab === "members" && <MembersAdmin />}
         {tab === "requests" && <Requests res={enrollments} programs={programs.data ?? []} events={events.data ?? []} />}
         {tab === "messages" && <Messages res={messages} />}
-        {tab === "programs" && <ProgramsAdmin res={programs} enrollments={enrollments.data ?? []} />}
+        {tab === "programs" && <ProgramsAdmin res={programs} />}
         {tab === "events" && <EventsAdmin res={events} programs={programs.data ?? []} />}
       </div>
     </Container>
@@ -307,7 +243,7 @@ function Requests({ res, programs, events }) {
       </Modal>
 
       {!list.length ? (
-        <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/70">No enrollment requests {status !== "all" ? `marked “${status}”` : "yet"}. Requests arrive on WhatsApp — use “Log WhatsApp request” to track them here.</p>
+        <p className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center tw:text-ink/70">No enrollment requests {status !== "all" ? `marked “${status}”` : "yet"}. Requests sent on the website appear here; use “Log WhatsApp request” for ones that came by WhatsApp or phone.</p>
       ) : (
         <div className="tw:space-y-3">
           {list.map((r) => {
@@ -400,10 +336,10 @@ function Messages({ res }) {
 }
 
 /* ---------------- Programs CRUD ---------------- */
-const emptyProgram = { title: "", slug: "", category: "education", summary: "", description: "", audience: "", schedule: "", duration: "", fee: "", feeUnit: "per month", capacity: 20, levels: "", location: "Kony House, Zambia stage, Ngong", highlights: "", active: true };
+const emptyProgram = { title: "", slug: "", category: "education", summary: "", description: "", audience: "", schedule: "", duration: "", fee: "", feeUnit: "per month", capacity: 20, levels: "", location: "Kony House, Zambia stage", highlights: "", active: true };
 const slugify = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-function ProgramsAdmin({ res, enrollments }) {
+function ProgramsAdmin({ res }) {
   const toast = useToast();
   const [edit, setEdit] = useState(null);
   const [del, setDel] = useState(null);
@@ -453,7 +389,7 @@ function ProgramsAdmin({ res, enrollments }) {
                 <td className="tw:p-4"><p className="tw:font-semibold">{p.title}</p><p className="tw:text-xs tw:text-ink/70">/programs/{p.slug}</p></td>
                 <td className="tw:p-4">{CATEGORIES[p.category]?.label}</td>
                 <td className="tw:p-4">{formatFee(p.fee, p.feeUnit)}</td>
-                <td className="tw:p-4">{seatsLeft(p, enrollments)} / {p.capacity}</td>
+                <td className="tw:p-4">{seatsLeft(p)} / {p.capacity}</td>
                 <td className="tw:p-4">
                   <button type="button" onClick={async () => { await api.patch(`/programs/${p.id}`, { active: !p.active }); res.reload(); }} aria-pressed={p.active}
                     className={cx("tw:rounded-full tw:px-3 tw:py-1 tw:text-xs tw:font-semibold", p.active ? "tw:bg-emerald-100 tw:text-emerald-800" : "tw:bg-ink/10 tw:text-ink/75")}>{p.active ? "Live" : "Hidden"}<span className="tw:sr-only"> on website: {p.title}</span></button>
@@ -504,7 +440,7 @@ function ProgramsAdmin({ res, enrollments }) {
 }
 
 /* ---------------- Events CRUD ---------------- */
-const emptyEvent = { title: "", type: "workshop", date: "", startTime: "09:00", endTime: "12:00", mode: "in-person", location: "Kony House, Ngong", fee: 0, capacity: 30, programId: "", description: "", image: "" };
+const emptyEvent = { title: "", type: "workshop", date: "", startTime: "09:00", endTime: "12:00", mode: "in-person", location: "Kony House", fee: 0, capacity: 30, programId: "", description: "", image: "" };
 
 function EventsAdmin({ res, programs }) {
   const toast = useToast();

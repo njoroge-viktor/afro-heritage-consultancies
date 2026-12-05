@@ -77,7 +77,7 @@ export default function Blog() {
       <header className="tw:mb-12 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-4 tw:border-b-4 tw:border-ink tw:pb-6">
         <div>
           <h1 className="tw:text-5xl tw:font-semibold tw:sm:text-6xl">The AHC Journal</h1>
-          <p className="tw:mt-3 tw:max-w-xl tw:text-lg tw:text-ink/75">Stories from our classrooms, the Tech Hub and the communities of Ngong and Marsabit.</p>
+          <p className="tw:mt-3 tw:max-w-xl tw:text-lg tw:text-ink/75">Stories from our classrooms, the Tech Hub and the communities we work with.</p>
         </div>
         {user?.role === "admin" && <Link to="/admin?tab=blog" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Write a post</Link>}
       </header>

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { IcChevronLeft, IcChevronRight, IcX } from "../components/icons";
-import { Container, SectionTitle, cx, useTitle } from "../components/ui";
+import { cx } from "../components/ui";
 import { MEDIA, GALLERY, GALLERY_SECTION_NAMES } from "../lib/media";
 import { Photo } from "../components/media";
 
@@ -62,14 +62,15 @@ function Lightbox({ items, index, onIndex, onClose }) {
   );
 }
 
-export default function Gallery() {
-  useTitle("Gallery");
+/** Photo gallery with a full-size viewer: the second half of the Media page. */
+export function GallerySection() {
   const [section, setSection] = useState("All");
   const [open, setOpen] = useState(null);
   const items = section === "All" ? GALLERY : GALLERY.filter((g) => g.section === section);
   return (
-    <Container className="tw:py-14">
-      <SectionTitle as="h1" title="Life at AHC in pictures" subtitle="Classes, community visits, milestones and friends from around the world. Select a photo to see it full size." />
+    <section id="gallery" aria-labelledby="media-gallery" className="tw:scroll-mt-28">
+      <h2 id="media-gallery" className="display-2">Gallery</h2>
+      <p className="tw:mb-8 tw:mt-4 tw:max-w-3xl tw:text-lg tw:text-ink/75">Classes, community visits, milestones and friends from around the world. Select a photo to see it full size.</p>
       <div role="group" aria-label="Show photos from" className="tw:mb-8 tw:flex tw:flex-wrap tw:gap-2">
         {["All", ...GALLERY_SECTION_NAMES].map((s) => (
           <button key={s} type="button" aria-pressed={section === s} onClick={() => setSection(s)}
@@ -90,6 +91,6 @@ export default function Gallery() {
         ))}
       </ul>
       {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
-    </Container>
+    </section>
   );
 }

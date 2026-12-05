@@ -77,9 +77,9 @@ export function About() {
         <Container className="tw:grid tw:items-center tw:gap-10 tw:lg:grid-cols-[1.3fr_1fr]">
           <div className="enter-left">
             <Eyebrow color="tw:text-rust-dark">About AHC</Eyebrow>
-            <h1 className="tw:mt-3 tw:text-4xl tw:font-semibold tw:leading-tight tw:sm:text-5xl">A community education home in Ngong</h1>
+            <h1 className="tw:mt-3 tw:text-4xl tw:font-semibold tw:leading-tight tw:sm:text-5xl">Community education for learners and families</h1>
             <p className="tw:mt-5 tw:text-lg tw:leading-relaxed tw:text-ink/80">
-              Afro Heritage Consultancies is a Kenyan community education organization serving learners and families in Ngong and Marsabit. We combine quality tuition, practical digital skills training and community-building programs to help people learn, earn and connect.
+              Afro Heritage Consultancies is a Kenyan community education organization serving learners and families in communities across Kenya. We combine quality tuition, practical digital skills training and community-building programs to help people learn, earn and connect.
             </p>
           </div>
           {/* Meet the Director: bio card. TODO(client): replace "the Director" with the Director's name. */}
@@ -97,10 +97,10 @@ export function About() {
           <div><Photo name="director-02-smiling-suit-walking" sizes="(min-width: 768px) 28rem, 100vw" imgClassName="tw:h-auto tw:w-full tw:rounded-2xl tw:shadow-xl" /></div>
           <div>
             <Eyebrow>Our Director</Eyebrow>
-            <h2 className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">Touching minds, educating hearts</h2>
+            <h2 className="tw:mt-3 tw:text-3xl tw:font-semibold tw:leading-tight tw:sm:text-4xl">Educating hearts. Enriching humanity.</h2>
             {/* TODO(client): the Director's name and biography go here. */}
             <p className="tw:mt-5 tw:text-lg tw:leading-relaxed tw:text-ink/80">
-              The Director leads Afro Heritage Consultancies' tuition, digital skills and community programmes in Ngong and Marsabit, working alongside learners, families, volunteers and partners from Kenya and abroad.
+              The Director leads Afro Heritage Consultancies' tuition, digital skills and community programmes across Kenya, working alongside learners, families, volunteers and partners from Kenya and abroad.
             </p>
             <div className="tw:mt-8 tw:flex tw:flex-wrap tw:gap-3">
               <ButtonLink to="/programs">Explore our programs</ButtonLink>
@@ -155,7 +155,7 @@ export function About() {
 
         <SectionTitle title="Our values" />
         <div className="tw:grid tw:gap-5 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
-          {[[IcHeart, "Care first", "We teach the whole learner — mind and heart."], [IcLightbulb, "Practical learning", "Skills people can use at school, at work and in business."], [IcHandshake, "Community", "Programs that bring neighbours together and tell local stories."], [IcSprout, "Affordable access", "Quality learning that families in Ngong can reach."]].map(([I, t, d]) => (
+          {[[IcHeart, "Care first", "We teach the whole learner — mind and heart."], [IcLightbulb, "Practical learning", "Skills people can use at school, at work and in business."], [IcHandshake, "Community", "Programs that bring neighbours together and tell local stories."], [IcSprout, "Affordable access", "Quality learning that families can reach."]].map(([I, t, d]) => (
             <div key={t} className="tw:border-t tw:border-ink/15 tw:pt-5">
               <I className="tw:h-7 tw:w-7 tw:text-rust" />
               <h3 className="tw:mt-4 tw:text-lg tw:font-semibold">{t}</h3>
@@ -179,7 +179,7 @@ export function Contact() {
   useTitle("Contact");
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" title="Talk to the AHC team" subtitle="Questions about tuition, courses, hikes or the coworking space? Send a message, call or WhatsApp us." />
+      <SectionTitle as="h1" title="Talk to the AHC team" subtitle="Questions about tuition, courses, events or the Tech Hub? Send a message, call or WhatsApp us." />
       <div className="tw:grid tw:gap-10 tw:lg:grid-cols-[1fr_1.3fr]">
         <div className="tw:space-y-4">
           <a href={whatsappLink()} target="_blank" rel="noreferrer" className="tw:flex tw:items-center tw:gap-4 tw:rounded-3xl tw:bg-whatsapp tw:p-6 tw:text-night tw:transition tw:hover:brightness-95">

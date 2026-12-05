@@ -1,11 +1,11 @@
 # Afro Heritage Consultancies (AHC) website
 
-**Touching Minds, Educating Hearts.** The website for a Kenyan community education organization in Ngong. Visitors browse programs and events, see schedules, fees and seats left, and send an enrollment request in under two minutes. It is a **fully static site with no backend**: all data comes from `public/db.json`.
+**Educating Hearts. Enriching Humanity.** The website for Afro Heritage Consultancies, a Kenyan community education organization. Visitors browse programs and events, see schedules and seats left, and send an enrollment request in under two minutes. The pages are static; programs, events, requests, messages, accounts and blog posts are kept on the server (Netlify Functions + Netlify Blobs).
 
 - **Frontend:** React (JSX) + Vite + React Router
 - **Styling:** Tailwind CSS v4 (prefixed `tw:`) + Bootstrap 5.3 components
 - **Icons:** inline SVG, generated from Bootstrap Icons + Font Awesome
-- **Data:** `public/db.json`, read in the browser. No server, no API.
+- **Data:** Netlify Functions in `netlify/functions/`, stored in Netlify Blobs. `public/db.json` is only the first-run seed.
 
 ## Styling: Tailwind + Bootstrap together
 
@@ -61,8 +61,7 @@ npm run preview    # serve the production build locally (no functions)
   `src/lib/media.js`), with a full-size viewer.
 - **Our team** (About → `#team`): `src/lib/team.js`. Entries without a name show as
   placeholders: fill in names, bios and photos there.
-- Programs, events, enrollment requests and messages still work as before (db.json plus the
-  admin's own browser, see `src/lib/api.js`).
+- Programs, events, enrollment requests and messages are on the server too (see "How data works").
 - `npm audit` lists moderate issues in the Netlify local-dev tools only;
   `npm audit --omit=dev` (what ships) is clean.
 
@@ -72,33 +71,30 @@ npm run preview    # serve the production build locally (no functions)
 | --- | --- |
 | `/` | Home: program areas, featured programs, upcoming events, coworking space |
 | `/programs` | Catalogue filtered by Education / Digital / Community, with search |
-| `/programs/:slug` | Audience, schedule, duration, fee, seats left + enrollment form |
-| `/events` | Upcoming and past events (hikes, photo walks, workshops, intakes) |
-| `/past-papers` | Free downloads of revision papers, with search and filters |
+| `/programs/:slug` | Audience, schedule, duration, seats left + enrollment form (Language has English / Kiswahili / French tabs) |
+| `/media` | Events and intakes, then the photo gallery (`/events` and `/gallery` redirect here) |
+| `/resources` | Free revision papers by subject and level (`/past-papers` redirects here) |
 | `/enroll` | Enrollment request (`?program=<slug>` or `?event=<id>` preselects) |
 | `/contact` | Contact form, WhatsApp, phone, map |
 | `/about` | About AHC + privacy note |
 | `/blog`, `/blog/:slug` | The AHC Journal (blog) |
-| `/gallery` | Photo gallery |
 | `/tech-hub`, `/tech-hub/:service` | Tech Hub front page and service pages |
 | `/login`, `/account` | Sign in / become a member; member account |
 | `/admin` | Staff dashboard (admin sign-in) |
 
-## How data works (no backend)
+## How data works
 
-All content lives in **`public/db.json`** with four collections: `programs`, `events`, `enrollments` and `messages`. The site fetches it like any other static file. `src/lib/api.js` answers the same queries json-server used to (`?active=true`, `_sort`, `_order`, `_limit`, `field_gte`), entirely in the browser.
-
-A static file can't be written to, so:
+Programs, events, enrollment requests and messages are kept in Netlify Blobs (`netlify/lib/data.mts`, one record per blob). The first time the data is used on a site, it is filled from **`public/db.json`**. After that the server is the only copy: editing `db.json` and redeploying no longer changes the live programs. Edit them in Admin instead.
 
 | Action | Where it goes |
 | --- | --- |
-| A visitor sends an **enrollment request** or **contact message** | The form builds a WhatsApp message to AHC (+254 117 455 148) with all the details. Tapping **Send on WhatsApp** is what delivers it. A copy is also kept in that visitor's browser. |
-| Staff **log a request** that arrived on WhatsApp/phone, change its status, add notes | Saved in that staff member's browser (`localStorage`) |
-| Staff **add or edit programs/events** | Saved in that browser until published (see below) |
+| A visitor sends an **enrollment request** or **contact message** | `POST /api/submit/enrollment` or `/api/submit/message` (`netlify/functions/submit.mts`). It is saved for the admin; the visitor can then also send it on WhatsApp (+254 117 455 148). No sign-in needed; rate-limited, with a hidden spam-trap field. |
+| Staff **log a request** that arrived by WhatsApp/phone, change its status, add notes | Saved on the server (admin only) |
+| Staff **add or edit programs/events** | Saved on the server and shown on the site straight away |
 
-**To publish program/event changes:** Admin → **Export db.json** → replace `public/db.json` in the repo with the downloaded file → commit and redeploy. If `db.json` changes on the site, any older, unexported program/event edits in a browser are dropped so the published file always wins.
+`netlify/functions/data.mts` serves `/api/programs`, `/api/events` (public; programs include an `enrolled` count for "seats left") and `/api/enrollments`, `/api/messages` (admin only). Changes need the admin's session and come from the site itself. `src/lib/api.js` still answers json-server-style queries (`?active=true`, `_sort`, `_order`, `_limit`, `field_gte`) on what the server returns.
 
-**Moving data between computers:** Export db.json on one, then **Import** it on the other. **Discard local changes** returns a browser to the published file.
+Deploy previews and branch deploys get their own stores, so test requests there never mix with the live data.
 
 **The fees, schedules and seat numbers in `db.json` are placeholders.** Replace them with AHC's real details. The coworking space details and the "Raise Smart, Raise Safe" workshop come from AHC's flyers.
 
@@ -108,11 +104,11 @@ The client's photos and testimonial video are in `public/images/site/`, with `im
 
 - The photos are already sized, colour-corrected and **watermarked in the bottom-right corner**. Don't re-crop, re-colour or re-compress them, and keep overlays and text out of the bottom-right ~20%. When a photo is shown in a different shape, use the `KEEP_WATERMARK` positions in `media.js` so the corner stays in frame.
 - Photos listed in `UNCONFIRMED` (in `media.js`) show only on the dev server, with an "Awaiting client confirmation" badge. Add new photos there until the client confirms consent and captions.
-- Still needed from the client (search for `TODO(client)`): the Director's name and bio, and impact figures for the book-donation section (`IMPACT`). Names for the partner, volunteer and graduate are only needed if captions are added.
+- Still needed from the client (search for `TODO(client)`): the Software Engineer's name and team photos (`src/lib/team.js`), and impact figures for the book-donation section (`IMPACT`). Names for the partner, volunteer and graduate are only needed if captions are added.
 
 ## Past papers
 
-The documents are in `public/papers/<subject>/<form>/` and the catalogue is `public/papers.json` (it is separate from `db.json`, so admin export/import never touches it). To add one:
+The documents are in `public/papers/<subject>/<form>/` and the catalogue is `public/papers.json` (it is separate from the programs and events data). To add one:
 
 1. Put the file in the right folder, with a lowercase-and-hyphens name. Keep it small, since learners download on mobile data.
 2. Add an entry to `public/papers.json` with a new `id`: `title`, `subject`, `level` (`Form 1` … `Form 4` or `Form 1–4`), `type` (`exam`, `questions`, `answers` or `notes`), `credit` (author or school, or `""`), `file`, `format`, `bytes` and `pages` (PDF page count, otherwise `null`). New subjects appear in the filter automatically.
@@ -127,12 +123,11 @@ The dashboard has:
 
 - **Blog posts:** write, preview, publish, edit and delete posts, with photos. Published posts appear on `/blog` and the Tech Hub for everyone straight away.
 - **Members:** everyone who has signed up; remove an account if needed.
-- **Stats** that track the MVP success measures: requests in the last 8 weeks against the goal of 30, new requests, requests overdue (more than 24 h without a reply) and average first-response time. They count the requests logged in that browser.
-- **Enrollment requests:** log WhatsApp/phone requests; filter, search, move each one *new → contacted → enrolled*, add notes, call or WhatsApp in one click, delete, export to CSV. Marking a request *enrolled* reduces that program's seats left (in that browser; export db.json to publish it).
+- **Stats** that track the MVP success measures: requests in the last 8 weeks against the goal of 30, new requests, requests overdue (more than 24 h without a reply) and average first-response time. They count every request on the server.
+- **Enrollment requests:** requests from the website, plus any you log from WhatsApp/phone; filter, search, move each one *new → contacted → enrolled*, add notes, call or WhatsApp in one click, delete, export to CSV. Marking a request *enrolled* reduces that program's seats left on the site.
 - **Messages**, and **Programs and Events** (add, edit, hide/show, delete).
-- **Export / Import db.json** and **Discard local changes.**
 
-> ⚠️ Blog posts and members are checked on the server. Enrollment requests, messages, programs and events are still kept in the staff member's own browser on top of `public/db.json`. Don't put private learner details into `public/db.json`, because everyone can read that file.
+> ⚠️ Only the admin can read enrollment requests and messages. `public/db.json` is a public file: never put learner details in it.
 
 ## Deploying (Netlify)
 

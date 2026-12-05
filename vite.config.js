@@ -61,8 +61,8 @@ function htmlHead() {
   };
 }
 
-// Programs and events are read from public/db.json; accounts and blog posts go through the
-// Netlify Functions in netlify/functions/. The Netlify plugin runs those functions (and Blobs)
+// All data (programs, events, requests, accounts, blog posts) goes through the Netlify
+// Functions in netlify/functions/. The Netlify plugin runs those functions (and Blobs)
 // on the local dev server, so `npm run dev` works without the Netlify CLI.
 export default defineConfig(({ command, mode }) => {
   // Dev server only: give the functions the values in .env (AUTH_SECRET, ADMIN_EMAIL…),

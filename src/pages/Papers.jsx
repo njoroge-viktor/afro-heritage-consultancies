@@ -60,8 +60,18 @@ function PaperRow({ paper }) {
 }
 const linkButton = "tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-full tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:transition tw:max-sm:flex-1";
 
+/** Subjects shown as filter buttons, in this order. Files exist so far for Mathematics and Physics. */
+const SUBJECTS = ["Mathematics", "Physics", "English", "Kiswahili", "Biology", "Chemistry", "History", "Geography", "Integrated Science", "Social Studies", "CRE", "Computer Studies", "Business Studies"];
+/** Levels filter, grouped by system. "Form 1–4" papers count for every Form. */
+const LEVEL_GROUPS = [
+  ["Forms (8-4-4)", ["Form 1", "Form 2", "Form 3", "Form 4"]],
+  ["Grades (CBE)", ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Grade 7", "Grade 8", "Grade 9"]],
+  ["Language", ["English", "Kiswahili", "French"]],
+];
+const matchesLevel = (paperLevel, level) => level === "all" || paperLevel === level || (paperLevel === "Form 1–4" && /^Form [1-4]$/.test(level));
+
 export default function Papers() {
-  useTitle("Past papers");
+  useTitle("Resources");
   const [params, setParams] = useSearchParams();
   const { data, error, reload } = usePapers();
   const type = params.get("type") ?? "all";
@@ -84,41 +94,45 @@ export default function Papers() {
     setParams({}, { replace: true });
   };
 
-  const subjects = useMemo(() => [...new Set((data ?? []).map((p) => p.subject))].sort(), [data]);
-  const levels = useMemo(() => [...new Set((data ?? []).map((p) => p.level))].sort((a, b) => a.length - b.length || a.localeCompare(b)), [data]);
-
   // Everything except the type tab, so each tab can show how many files it holds.
   const matching = useMemo(() => {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return (data ?? []).filter((p) => {
       if (subject !== "all" && p.subject !== subject) return false;
-      if (level !== "all" && p.level !== level) return false;
+      if (!matchesLevel(p.level, level)) return false;
       const text = [p.title, p.subject, p.level, p.credit, PAPER_TYPES[p.type]].join(" ").toLowerCase();
       return words.every((w) => text.includes(w));
     });
   }, [data, subject, level, q]);
   const shown = type === "all" ? matching : matching.filter((p) => p.type === type);
   const filtered = type !== "all" || subject !== "all" || level !== "all" || q !== "";
-  const summary = !data ? "" : shown.length ? `Showing ${Math.min(limit, shown.length)} of ${shown.length} file${shown.length === 1 ? "" : "s"}` : "No papers match your search.";
+  const noneForSubject = subject !== "all" && !(data ?? []).some((p) => p.subject === subject);
+  const summary = !data ? "" : shown.length ? `Showing ${Math.min(limit, shown.length)} of ${shown.length} file${shown.length === 1 ? "" : "s"}` : noneForSubject ? `${subject} resources are coming soon.` : "No resources match your search.";
   const announced = useSettled(summary);
 
   return (
     <Container className="tw:py-14">
-      <SectionTitle as="h1" title="Past papers & revision" subtitle="Exam papers, topical questions, marking schemes and revision notes for 8-4-4 Mathematics and Physics. Free to download, no sign-up needed." />
+      <SectionTitle as="h1" title="Resources" subtitle="Past papers, topical questions, marking schemes and revision notes. Free to download, no sign-up needed." />
 
-      <search aria-label="Find past papers">
-      <div className="tw:mb-4 tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-[1fr_200px_200px]">
-        <div className="tw:relative tw:sm:col-span-2 tw:lg:col-span-1">
+      <search aria-label="Find resources">
+      <div role="group" aria-label="Subject" className="tw:mb-5 tw:flex tw:flex-wrap tw:gap-2">
+        {["all", ...SUBJECTS].map((s) => (
+          <button key={s} type="button" aria-pressed={subject === s} onClick={() => update("subject", s)}
+            className={cx("tw:rounded-full tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:transition", subject === s ? "tw:bg-rust-fill tw:text-white" : "tw:bg-surface tw:text-ink/80 tw:ring-1 tw:ring-ink/15 tw:hover:ring-rust")}>
+            {s === "all" ? "All subjects" : s}
+          </button>
+        ))}
+      </div>
+      <div className="tw:mb-4 tw:grid tw:gap-3 tw:sm:grid-cols-[1fr_16rem]">
+        <div className="tw:relative">
           <IcSearch className="tw:absolute tw:left-4 tw:top-1/2 tw:-translate-y-1/2 tw:text-ink/60" />
-          <input type="search" value={q} onChange={(e) => update("q", e.target.value)} placeholder="Search a topic, e.g. vectors" aria-label="Search past papers" className={cx(inputClass, "tw:rounded-full tw:pl-11")} />
+          <input type="search" value={q} onChange={(e) => update("q", e.target.value)} placeholder="Search a topic, e.g. vectors" aria-label="Search resources" className={cx(inputClass, "tw:rounded-full tw:pl-11")} />
         </div>
-        <select value={subject} onChange={(e) => update("subject", e.target.value)} aria-label="Subject" className={cx(inputClass, "tw:rounded-full")}>
-          <option value="all">All subjects</option>
-          {subjects.map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <select value={level} onChange={(e) => update("level", e.target.value)} aria-label="Form" className={cx(inputClass, "tw:rounded-full")}>
-          <option value="all">All forms</option>
-          {levels.map((l) => <option key={l}>{l}</option>)}
+        <select value={level} onChange={(e) => update("level", e.target.value)} aria-label="Level" className={cx(inputClass, "tw:rounded-full")}>
+          <option value="all">All levels</option>
+          {LEVEL_GROUPS.map(([group, options]) => (
+            <optgroup key={group} label={group}>{options.map((l) => <option key={l}>{l}</option>)}</optgroup>
+          ))}
         </select>
       </div>
       <div role="group" aria-label="Type of material" className="tw:mb-6 tw:flex tw:flex-wrap tw:gap-2">
@@ -146,7 +160,8 @@ export default function Papers() {
         </>
       ) : (
         <div className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center">
-          <p className="tw:font-semibold">No papers match your search.</p>
+          <p className="tw:font-semibold">{summary}</p>
+          {noneForSubject && <p className="tw:mt-1 tw:text-sm tw:text-ink/70">We're adding {subject} papers and notes. Ask us on WhatsApp if you need something now.</p>}
           <button type="button" onClick={clear} className="tw:mt-3 tw:inline-flex tw:items-center tw:gap-1 tw:text-sm tw:font-semibold tw:text-rust"><IcX /> Clear filters</button>
         </div>
       )}
@@ -154,7 +169,7 @@ export default function Papers() {
       <div className="tw:mt-14 tw:flex tw:flex-col tw:gap-5 tw:rounded-3xl tw:bg-sage-100 tw:p-7 tw:sm:flex-row tw:sm:items-center tw:sm:justify-between">
         <div>
           <h2 className="tw:text-2xl tw:font-semibold">Stuck on a topic?</h2>
-          <p className="tw:mt-1 tw:max-w-xl tw:text-sm tw:text-ink/70">Our tutors can work through these papers with you at Kony House, Ngong.</p>
+          <p className="tw:mt-1 tw:max-w-xl tw:text-sm tw:text-ink/70">Our tutors can work through these papers with you at Kony House.</p>
         </div>
         <ButtonLink to="/programs?category=education" className="tw:shrink-0">See tuition programs</ButtonLink>
       </div>

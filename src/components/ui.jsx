@@ -9,7 +9,7 @@ const SITE_TITLE = "Afro Heritage Consultancies";
 /** Sets the browser-tab title for the current page: "Programs | Afro Heritage Consultancies". */
 export function useTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} | ${SITE_TITLE}` : `${SITE_TITLE} — Touching Minds, Educating Hearts`;
+    document.title = title ? `${title} | ${SITE_TITLE}` : `${SITE_TITLE} — Educating Hearts. Enriching Humanity`;
   }, [title]);
 }
 

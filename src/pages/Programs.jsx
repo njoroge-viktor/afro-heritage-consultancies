@@ -13,7 +13,6 @@ export default function Programs() {
   const category = params.get("category") ?? "all";
   const q = params.get("q") ?? "";
   const programs = useResource("/programs?active=true");
-  const enrollments = useResource("/enrollments?status=enrolled");
 
   const update = (key, value) =>
     setParams((prev) => {
@@ -59,7 +58,7 @@ export default function Programs() {
 
       {programs.loading ? <Loading /> : programs.error ? <ErrorState onRetry={programs.reload} /> : shown.length ? (
         <div className="tw:grid tw:gap-6 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
-          {shown.map((p) => <ProgramCard key={p.id} headingAs="h2" program={p} seats={seatsLeft(p, enrollments.data ?? [])} />)}
+          {shown.map((p) => <ProgramCard key={p.id} headingAs="h2" program={p} seats={seatsLeft(p)} />)}
         </div>
       ) : (
         <div className="tw:rounded-3xl tw:border tw:border-dashed tw:border-ink/20 tw:p-10 tw:text-center">
