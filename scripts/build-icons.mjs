@@ -36,6 +36,7 @@ const ICONS = {
   IcMapPin: "bi:geo-alt",
   IcMenu: "bi:list",
   IcMountain: "fa-solid:mountain-sun",
+  IcChevronDown: "bi:chevron-down",
   IcChevronLeft: "bi:chevron-left",
   IcChevronRight: "bi:chevron-right",
   IcPause: "bi:pause-fill",

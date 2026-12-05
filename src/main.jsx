@@ -26,7 +26,8 @@ import { AuthProvider } from "./lib/auth";
 // and the Tech Hub section with its own layout.
 const Blog = lazy(() => import("./pages/Blog"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
-const Media = lazy(() => import("./pages/Media"));
+const Events = lazy(() => import("./pages/Events"));
+const Gallery = lazy(() => import("./pages/Gallery"));
 const Login = lazy(() => import("./pages/Login"));
 const Account = lazy(() => import("./pages/Account"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -48,10 +49,10 @@ createRoot(document.getElementById("root")).render(
             <Route index element={<Home />} />
             <Route path="programs" element={<Programs />} />
             <Route path="programs/:slug" element={<ProgramDetail />} />
-            <Route path="media" element={<Media />} />
-            {/* Old addresses: Events and Gallery are now Media; Past papers is now Resources. */}
-            <Route path="events" element={<Navigate to="/media" replace />} />
-            <Route path="gallery" element={<Navigate to="/media#gallery" replace />} />
+            <Route path="events" element={<Events />} />
+            <Route path="gallery" element={<Gallery />} />
+            {/* Old addresses: Media is now Events and Gallery; Past papers is now Resources. */}
+            <Route path="media" element={<Navigate to="/events" replace />} />
             <Route path="resources" element={<Papers />} />
             <Route path="past-papers" element={<Navigate to="/resources" replace />} />
             <Route path="enroll" element={<Enroll />} />

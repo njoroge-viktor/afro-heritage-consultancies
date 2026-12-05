@@ -1,21 +1,101 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Offcanvas } from "bootstrap";
-import { IcClock, IcLogIn, IcMapPin, IcMenu, IcPhone, IcUser, IcWhatsapp } from "./icons";
+import { IcChevronDown, IcClock, IcLogIn, IcMapPin, IcMenu, IcPhone, IcUser, IcWhatsapp } from "./icons";
 import { Container, Loading, Logo, ThemeToggle, btn, cx, useTooltip } from "./ui";
 import { SITE, whatsappLink } from "../lib/site";
 import { useAuth } from "../lib/auth";
 
+const MEDIA = [
+  { to: "/events", label: "Events" },
+  { to: "/gallery", label: "Gallery" },
+];
+
 const links = [
   { to: "/", label: "Home", end: true },
   { to: "/programs", label: "Programs" },
-  { to: "/tech-hub", label: "Explore" }, // the AHC Tech Hub
-  { to: "/media", label: "Media" },
+  { to: "/tech-hub", label: "Explore Tech Hub", cta: true },
+  { label: "Media", children: MEDIA },
   { to: "/resources", label: "Resources" },
   { to: "/blog", label: "Blog" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
+
+/** "Explore Tech Hub" stands out from the other links as a red button. */
+const techHubButton = "tw:inline-flex tw:items-center tw:rounded-full tw:bg-red-700 tw:px-4 tw:py-2 tw:text-sm tw:font-semibold tw:text-white tw:shadow-sm tw:transition tw:hover:bg-red-800";
+
+/** Browsers without the Popover API (before Safari 17 / Firefox 125) get a plain show/hide list. */
+const HAS_POPOVER = typeof HTMLElement !== "undefined" && Object.hasOwn(HTMLElement.prototype, "popover");
+
+/**
+ * Desktop "Media" dropdown: a button and a native popover list (light dismiss and Escape
+ * come built in). popoverTarget makes the button the list's anchor, so CSS places the
+ * list under it (.nav-dropdown in index.css). It closes when focus leaves or a link is chosen.
+ */
+function MediaMenu({ items }) {
+  const { pathname } = useLocation();
+  const button = useRef(null);
+  const list = useRef(null);
+  const [open, setOpen] = useState(false);
+  const active = items.some((i) => pathname.startsWith(i.to));
+  const close = () => (HAS_POPOVER ? list.current.matches(":popover-open") && list.current.hidePopover() : setOpen(false));
+
+  useEffect(() => {
+    const el = list.current;
+    if (!HAS_POPOVER) return;
+    const onToggle = (e) => {
+      setOpen(e.newState === "open");
+      // No anchor positioning (older browsers): place it under the button by hand.
+      if (e.newState === "open" && !CSS.supports("position-area", "block-end")) {
+        const b = button.current.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        const top = b.bottom + 8 + r.height > innerHeight ? b.top - 8 - r.height : b.bottom + 8;
+        Object.assign(el.style, { top: `${top}px`, left: `${Math.min(Math.max(0, b.left), innerWidth - r.width)}px` });
+      }
+    };
+    el.addEventListener("toggle", onToggle);
+    return () => el.removeEventListener("toggle", onToggle);
+  }, []);
+  return (
+    <div className="tw:relative" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}
+      onKeyDown={HAS_POPOVER ? undefined : (e) => { if (e.key === "Escape" && open) { setOpen(false); button.current.focus(); } }}>
+      <button ref={button} type="button" aria-expanded={open} aria-controls="media-menu"
+        {...(HAS_POPOVER ? { popoverTarget: "media-menu" } : { onClick: () => setOpen((o) => !o) })}
+        className={cx("link-slide tw:inline-flex tw:items-center tw:gap-1 tw:py-1 tw:text-sm tw:font-medium tw:transition", active ? "active tw:text-rust" : "tw:text-ink/70 tw:hover:text-ink")}>
+        Media <IcChevronDown aria-hidden="true" className={cx("tw:h-3 tw:w-3 tw:transition", open && "tw:rotate-180")} />
+      </button>
+      <ul ref={list} id="media-menu" className="nav-dropdown" {...(HAS_POPOVER ? { popover: "auto" } : { hidden: !open })}>
+        {items.map((i) => (
+          <li key={i.to}>
+            <NavLink to={i.to} onClick={close} className={({ isActive }) => cx("tw:block tw:rounded-lg tw:px-3 tw:py-2 tw:text-sm tw:font-medium", isActive ? "tw:bg-sage-200" : "tw:hover:bg-ink/5")}>{i.label}</NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Mobile menu "Media": a button that shows or hides Events and Gallery under it. */
+function MediaDisclosure({ items }) {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(() => items.some((i) => pathname.startsWith(i.to)));
+  return (
+    <div>
+      <button type="button" aria-expanded={open} aria-controls="media-menu-mobile" onClick={() => setOpen((o) => !o)}
+        className="tw:flex tw:w-full tw:items-center tw:justify-between tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition tw:hover:bg-ink/5">
+        Media <IcChevronDown aria-hidden="true" className={cx("tw:h-4 tw:w-4 tw:transition", open && "tw:rotate-180")} />
+      </button>
+      <ul id="media-menu-mobile" hidden={!open} className="tw:ms-4 tw:border-s tw:border-ink/15 tw:ps-2">
+        {items.map((i) => (
+          <li key={i.to}>
+            <NavLink to={i.to} className={({ isActive }) => cx("tw:block tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition", isActive ? "tw:bg-sage-300" : "tw:hover:bg-ink/5")}>{i.label}</NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 /** Account link: "Log in" when signed out; "Admin" or "Your account" when signed in. */
 function AccountLink({ className }) {
@@ -56,12 +136,16 @@ function Navbar() {
           <Logo className={cx("tw:w-auto tw:transition-all tw:duration-300 tw:motion-reduce:transition-none", scrolled ? "tw:h-10" : "tw:h-12 tw:sm:h-14")} />
         </Link>
         <nav aria-label="Main" className="tw:hidden tw:items-center tw:gap-5 tw:xl:flex">
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.end}
-              className={({ isActive }) => cx("link-slide tw:py-1 tw:text-sm tw:font-medium tw:transition", isActive ? "active tw:text-rust" : "tw:text-ink/70 tw:hover:text-ink")}>
-              {l.label}
-            </NavLink>
-          ))}
+          {links.map((l) =>
+            l.children ? <MediaMenu key={l.label} items={l.children} />
+            : l.cta ? <Link key={l.to} to={l.to} className={techHubButton}>{l.label}</Link>
+            : (
+              <NavLink key={l.to} to={l.to} end={l.end}
+                className={({ isActive }) => cx("link-slide tw:py-1 tw:text-sm tw:font-medium tw:transition", isActive ? "active tw:text-rust" : "tw:text-ink/70 tw:hover:text-ink")}>
+                {l.label}
+              </NavLink>
+            ),
+          )}
         </nav>
         <div className="tw:flex tw:items-center tw:gap-2">
           <ThemeToggle />
@@ -82,12 +166,16 @@ function Navbar() {
         </div>
         <div className="offcanvas-body tw:flex tw:flex-col tw:gap-1">
           <nav aria-label="Main" className="tw:flex tw:flex-col tw:gap-1">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end}
-                className={({ isActive }) => cx("tw:flex tw:items-center tw:justify-between tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition", isActive ? "tw:bg-sage-300" : "tw:hover:bg-ink/5")}>
-                {l.label}
-              </NavLink>
-            ))}
+            {links.map((l) =>
+              l.children ? <MediaDisclosure key={l.label} items={l.children} />
+              : l.cta ? <Link key={l.to} to={l.to} className={cx(techHubButton, "tw:my-1 tw:justify-center tw:py-3 tw:text-base")}>{l.label}</Link>
+              : (
+                <NavLink key={l.to} to={l.to} end={l.end}
+                  className={({ isActive }) => cx("tw:flex tw:items-center tw:justify-between tw:rounded-xl tw:px-4 tw:py-3 tw:font-medium tw:transition", isActive ? "tw:bg-sage-300" : "tw:hover:bg-ink/5")}>
+                  {l.label}
+                </NavLink>
+              ),
+            )}
           </nav>
           <div className="tw:mt-4 tw:grid tw:gap-2">
             <AccountLink className={btn("outline", "md")} />
@@ -120,7 +208,7 @@ function Footer() {
         <nav aria-labelledby="footer-explore">
           <h2 id="footer-explore" className="tw:font-sans tw:text-sm tw:font-semibold tw:text-leaf">Site</h2>
           <ul className="tw:mt-4 tw:space-y-2 tw:text-sm tw:text-paper/80">
-            {[["Programs", "/programs"], ["Explore", "/tech-hub"], ["Media", "/media"], ["Resources", "/resources"], ["Blog", "/blog"], ["Enrol now", "/enroll"], ["About", "/about"], ["Contact", "/contact"]].map(([l, to]) => (
+            {[["Programs", "/programs"], ["Explore Tech Hub", "/tech-hub"], ["Events", "/events"], ["Gallery", "/gallery"], ["Resources", "/resources"], ["Blog", "/blog"], ["Enrol now", "/enroll"], ["About", "/about"], ["Contact", "/contact"]].map(([l, to]) => (
               <li key={to}><Link to={to} className="tw:hover:text-leaf">{l}</Link></li>
             ))}
           </ul>

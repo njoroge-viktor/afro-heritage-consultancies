@@ -26,7 +26,7 @@ function AccountPage() {
   };
   const links = [
     [IcNewspaper, "Read the blog", "/blog"],
-    [IcCalendarDays, "Upcoming events", "/media"],
+    [IcCalendarDays, "Upcoming events", "/events"],
     [IcLaptop, "Explore", "/tech-hub"],
   ];
   return (

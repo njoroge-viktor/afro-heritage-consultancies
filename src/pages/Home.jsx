@@ -247,7 +247,7 @@ export default function Home() {
               <h2 id="home-events" className="display-2">Coming up</h2>
               <p className="tw:mt-4 tw:text-lg tw:text-ink/75">Hikes, photo walks, workshops and tuition intakes.</p>
             </div>
-            <ButtonLink to="/media" variant="outline"><IcCalendarDays /> All events</ButtonLink>
+            <ButtonLink to="/events" variant="outline"><IcCalendarDays /> All events</ButtonLink>
           </div>
           <div className="tw:grid tw:gap-5">
             {(events.data ?? []).map((e) => <EventCard key={e.id} event={e} />)}
@@ -266,7 +266,7 @@ export default function Home() {
               <Photo name="director-01-official-headshot" sizes="6rem" position="center 25%" className="tw:shrink-0" imgClassName="tw:h-24 tw:w-24 tw:rounded-full tw:object-cover" />
               <p><Link to="/about#director" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Meet our Director</Link><br /><Link to="/about#team" className="tw:font-semibold tw:text-rust tw:underline tw:underline-offset-4">Meet the team</Link></p>
             </div>
-            <ButtonLink to="/media#gallery" variant="outline" className="tw:mt-8">See the gallery</ButtonLink>
+            <ButtonLink to="/gallery" variant="outline" className="tw:mt-8">See the gallery</ButtonLink>
           </div>
           <ul className="tw:grid tw:grid-cols-2 tw:gap-3">
             {PEOPLE_PHOTOS.map((n) => (

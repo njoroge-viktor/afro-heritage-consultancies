@@ -72,7 +72,8 @@ npm run preview    # serve the production build locally (no functions)
 | `/` | Home: program areas, featured programs, upcoming events, coworking space |
 | `/programs` | Catalogue filtered by Education / Digital / Community, with search |
 | `/programs/:slug` | Audience, schedule, duration, seats left + enrollment form (Language has English / Kiswahili / French tabs) |
-| `/media` | Events and intakes, then the photo gallery (`/events` and `/gallery` redirect here) |
+| `/events` | Events and intakes (menu: Media › Events; `/media` redirects here) |
+| `/gallery` | Photo gallery (menu: Media › Gallery) |
 | `/resources` | Free revision papers by subject and level (`/past-papers` redirects here) |
 | `/enroll` | Enrollment request (`?program=<slug>` or `?event=<id>` preselects) |
 | `/contact` | Contact form, WhatsApp, phone, map |
